@@ -1,0 +1,23 @@
+{
+  "name": "skyhawk",
+  "private": true,
+  "version": "0.3.0",
+  "type": "module",
+  "license": "GPL-2.0-or-later",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node test/performance.mjs && node test/flight.mjs"
+  },
+  "dependencies": {
+    "@fontsource/arimo": "^6.0.1",
+    "@fontsource/roboto-condensed": "^6.0.1",
+    "three": "^0.188.0",
+    "three-mesh-bvh": "^0.10.1"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "vite": "^8.4.6"
+  }
+}

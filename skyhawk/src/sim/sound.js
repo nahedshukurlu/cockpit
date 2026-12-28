@@ -1,0 +1,16 @@
+/* Synthesised engine, wind, stall horn, flap motor and switch clicks; no recordings are used. */
+export class Sound {
+  constructor() { this.on = true; }
+  start() {
+    if (this.c) { this.c.resume(); return; } const c = this.c = new (window.AudioContext || window.webkitAudioContext)(), g = this.master = c.createGain(); g.gain.value = 0; const lim = c.createDynamicsCompressor(); g.connect(lim).connect(c.destination);
+    const n = this.nb = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = n.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b = b * .92 + w * .08; d[i] = w * .45 + b * 1.8; }
+    const noise = (type, f, q) => { const s = c.createBufferSource(); s.buffer = n; s.loop = true; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const v = c.createGain(); v.gain.value = 0; s.connect(fl).connect(v).connect(g); s.start(); return { fl, v }; };
+    const wave = c.createPeriodicWave(new Float32Array([0, .5, 1, .35, .62, .2, .42, .14, .28, .1, .18, .06, .1]), new Float32Array(13)); this.fire = c.createOscillator(); this.fire.setPeriodicWave(wave); this.fg = c.createGain(); this.fg.gain.value = 0; this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 400; this.fire.connect(this.lp).connect(this.fg).connect(g); this.fire.start();
+    this.prop = noise('bandpass', 180, .8); this.wind = noise('bandpass', 700, .5); this.roll = noise('lowpass', 130, .7); this.horn = c.createOscillator(); this.horn.type = 'sawtooth'; this.horn.frequency.value = 940; this.hg = c.createGain(); this.hg.gain.value = 0; const hf = c.createBiquadFilter(); hf.type = 'bandpass'; hf.frequency.value = 1900; hf.Q.value = 3; this.horn.connect(hf).connect(this.hg).connect(g); this.horn.start(); this.flap = c.createOscillator(); this.flap.type = 'triangle'; this.flap.frequency.value = 210; this.flg = c.createGain(); this.flg.gain.value = 0; this.flap.connect(this.flg).connect(g); this.flap.start();
+  }
+  update(p, s, inside, paused) {
+    if (!this.c) return; const t = this.c.currentTime, set = (a, v, k = .06) => a.setTargetAtTime(v, t, k), e = p.eng, r = e.rpm; set(this.master.gain, this.on && !paused ? (inside ? .5 : .75) : 0, .1);
+    set(this.fire.frequency, Math.max(4, r / 60)); set(this.lp.frequency, (inside ? 190 : 420) + r * (inside ? .16 : .5)); set(this.fg.gain, r < 40 ? 0 : e.running ? .17 + .3 * e.throttle + r / 14000 : .1); set(this.prop.fl.frequency, 70 + r * .11); set(this.prop.v.gain, Math.min(1, r / 2700) ** 2 * (inside ? .3 : .6)); set(this.wind.v.gain, Math.min(1, (p.kias || 0) / 150) ** 2 * (inside ? .34 : .15)); set(this.wind.fl.frequency, 420 + (p.kias || 0) * 5); set(this.roll.v.gain, p.onGround ? Math.min(1, p.vel.length() / 25) * .8 : 0); set(this.hg.gain, s.horn ? (inside ? .16 : .04) : 0, .03); set(this.flg.gain, s.flapMoving ? .05 : 0);
+  }
+  hit(f = 2400, d = .03, v = .3) { if (!this.c || !this.on) return; const c = this.c, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.nb; fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = 1.4; g.gain.setValueAtTime(v, c.currentTime); g.gain.exponentialRampToValueAtTime(.0008, c.currentTime + d); s.connect(fl).connect(g).connect(this.master); s.start(0, Math.random() * 2, d + .05); }
+}

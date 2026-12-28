@@ -4,16 +4,15 @@
 
 | Fayl | Mənbə | Müəllif | Lisenziya |
 |---|---|---|---|
-| `public/models/exterior.glb`, `cabin.glb`, `pedals.glb`; `public/textures/fuselage*`, `wing*`, `tail*`, `interior*`, `panel_parts*` | [c172p-team/c172p](https://github.com/c172p-team/c172p) (FlightGear). Dəyişdirilib: GLB-yə çevrilib, 172P-yə aid hissələr çıxarılıb, qeydiyyat nişanı və istehsalçı loqosu silinib, rənglər dəyişib | onox, ludomotico, Gilberto Agostinho, Fernando Barbosa, Wayne Bragg, Daniel Dubreuil, Jonathan Redpath, Tuomas Kuosmanen, Anders Gidenstam, Waldo Kitty, Jonathan Schellhase, Horacio, D-ECHO, Jarl Arntzen, Benedikt Hallinger; pərvanə: Syd Adams, Heiko Schulz | GPL-2.0 |
 | `public/hdri/airfield_*` | [Derelict Airfield 01](https://polyhaven.com/a/derelict_airfield_01) | Poly Haven | CC0 |
-| `public/textures/leather_white_*` | [Leather White](https://polyhaven.com/a/leather_white) | Poly Haven | CC0 |
-| `public/textures/dirty_carpet_*` | [Dirty Carpet](https://polyhaven.com/a/dirty_carpet) | Poly Haven | CC0 |
 | Arimo, Roboto Condensed şriftləri | Fontsource | Steve Matteson; Christian Robertson | OFL / Apache-2.0, paketlərin öz lisenziya fayllarına baxın |
 | three.js, three-mesh-bvh, Vite, glTF Transform | npm | müvafiq müəlliflər | MIT |
 
-Panel, cihazlar, radiolar, sükanlar, oturacaqlar, pedestal və kompas bu layihə üçün sıfırdan yazılıb.
+A320-nin xarici modeli və "Simurq Hava Yolları" livreyası bu layihə üçün sıfırdan yazılıb; aviaşirkət uydurmadır.
 
-FlightGear hissələri GPL-2.0 olduğuna görə oyun yayımlananda mənbə kodu da açıq verilməlidir. Oyun gələcəkdə satılsa və ya qapalı olsa, bu fayllar əvəz edilməlidir. Onlar yalnız `src/aircraft/aircraft.js` vasitəsilə yüklənir.
+A320 kabini (panel, ekranlar, FCU, pedestal, tavan paneli, oturacaqlar) bu layihə üçün sıfırdan yazılıb.
+
+FlightGear-dən götürülmüş 3D modellər və teksturalar silinib. Layihənin öz kodu GPL-2.0-or-later ilə yayımlanıb; oyun yayımlananda mənbə kodu da açıq verilməlidir.
 
 ## Yalnız baxış üçün istifadə olunan fotolar (layihəyə daxil edilməyib)
 
@@ -21,6 +20,16 @@ FlightGear hissələri GPL-2.0 olduğuna görə oyun yayımlananda mənbə kodu 
 - "Cockpit Cessna 172", flightlog, CC BY 2.0
 - "Yosemite", Mot the barber, CC BY 2.0
 - Wikimedia Commons: "FTDI2.JPG", "Cessna 172SP G1000 05.jpg", CC BY-SA 3.0
+
+- Wikimedia Commons: "GYD (2).jpg", Anar Aliyev (PR at Azerbaijan Airlines), CC BY-SA 4.0
+- Wikimedia Commons: "Gyd plan.jpg", Azad.ism, CC BY-SA 4.0
+- Wikimedia Commons: "Heydar Aliyev Aeropuerto- Baku (Azerbaiyán).png", IsaMCRosado1, CC BY-SA 4.0
+- Wikimedia Commons: "Heydar Aliyev International Airport. Domestic terminal at night.jpg", Ds02006 (talk), Public domain
+- Wikimedia Commons: "Reflection in Contemporary Building - Baku - Azerbaijan (17713668030).jpg", Adam Jones from Kelowna, BC, Canada, CC BY-SA 2.0
+- Wikimedia Commons: "Scenary from Baku International Airport.jpg", MirfayzbekAbdullayev, CC0
+- Wikimedia Commons: "Taxi in Baku Airport.jpg", Xoqoni Said, CC0
+- Wikimedia Commons: "Terminal 1 (Baku airport).jpg", Xoqoni Said, CC0
+- Wikimedia Commons: "Terminal 2 (Baku airport).jpg", Xoqoni Said, CC0
 
 Ölçü və düzülüş mənbəyi: Cessna 172S Information Manual, Rev. 5 (yalnız arayış, layihəyə daxil edilməyib).
 
@@ -36,3 +45,10 @@ FlightGear hissələri GPL-2.0 olduğuna görə oyun yayımlananda mənbə kodu 
 | Uçuş modeli, sistemlər, səs | bu layihə (səs tam sintezdir, yazı istifadə olunmayıb) | | GPL-2.0-or-later |
 
 0.2.0 versiyasındakı aerodrom panoraması artıq istifadə olunmur və silinib.
+
+## Bakı hava limanı
+
+- `public/world/ubbb.json`: © OpenStreetMap iştirakçıları, ODbL 1.0 (`tools/make-airport.mjs` ilə yaradılır, xam məlumat `docs/gyd-saw/data`). Törəmə verilənlər bazasıdır, eyni lisenziya ilə paylaşılır.
+- Zolaq astanalarının hündürlüyü: OurAirports (ictimai mülkiyyət).
+- Binalar, texnika və dayanan təyyarələr bu layihə üçün kodla qurulub. TURAC AIR, NARJET, ULDUZ və YEL KARGO uydurma livreyalardır.
+- İstəyə bağlı peyk axını: Esri World Imagery. Yalnız yaddaşda saxlanır, fayla yazılmır, mənbə ekranda göstərilir.

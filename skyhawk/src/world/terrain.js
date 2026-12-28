@@ -1,6 +1,6 @@
 /* Real relief and satellite colour of the Absheron peninsula, in chunks with three levels of detail, plus the Caspian. */
 import * as T from 'three';
-import { add, getBin, outside, place, SEA, tile, wtex } from './common.js';
+import { add, getBin, getJSON, outside, place, SEA, tile, wtex } from './common.js';
 
 const HALF = 20480, N = 1025, CELL = 40, FN = 257, FCELL = 640, FHALF = HALF * 4, C = 64, NC = 16;
 let H, F;
@@ -11,15 +11,29 @@ export function heightAt(x, z) {
   const b = g(i + 1, j), c = g(i, j + 1); let y; if (u + v <= 1) { const a = g(i, j); y = a + u * (b - a) + v * (c - a); } else { const d = g(i + 1, j + 1); y = d + (1 - u) * (c - d) + (1 - v) * (b - d); } return y < SEA ? SEA : y;
 }
 export const isWater = (x, z) => heightAt(x, z) <= SEA + .01;
+/* Airfield grading: the 40 m height grid is smoothed around pavement and made exactly planar under each runway, so there are no bumps and decals lie on the drawn triangles. */
+function grade(A) {
+  const segs = [], ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, seg = (p, close) => { for (let i = 0; i < p.length - (close ? 0 : 1); i++) segs.push([...p[i], ...p[(i + 1) % p.length]]); };
+  A.taxi.forEach(t => seg(t.p)); A.apron.forEach(a => seg(a.p, true)); seg(A.t1, true); seg(A.t2[0], true); A.runways.forEach(r => seg([r.a, r.b]));
+  const dist = (x, z, [a, b, c, d]) => { const u = c - a, v = d - b, t = Math.min(1, Math.max(0, ((x - a) * u + (z - b) * v) / (u * u + v * v || 1))); return Math.hypot(x - a - u * t, z - b - v * t); };
+  const X0 = 900, X1 = 5700, Z0 = -2600, Z1 = 3000, i0 = Math.round((X0 + HALF) / CELL), i1 = Math.round((X1 + HALF) / CELL), j0 = Math.round((Z0 + HALF) / CELL), j1 = Math.round((Z1 + HALF) / CELL), w = i1 - i0 + 1, R = 12, k = Array.from({ length: 2 * R + 1 }, (_, i) => Math.exp(-((i - R) ** 2) / 40)), ks = k.reduce((a, b) => a + b), t = new Float32Array(w * (j1 - j0 + 1 + 2 * R));
+  for (let j = j0 - R; j <= j1 + R; j++) for (let i = i0; i <= i1; i++) { let q = 0; for (let n = -R; n <= R; n++) q += H[j * N + i + n] * k[n + R]; t[(j - j0 + R) * w + i - i0] = q / ks; }
+  const out = []; for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const x = i * CELL - HALF, z = j * CELL - HALF; let d = 1e9; for (const s of segs) if (Math.abs(s[0] - x) < 1500 || Math.abs(s[2] - x) < 1500) { const q = dist(x, z, s); if (q < d) d = q; } if (d > 420) continue;
+    let q = 0; for (let n = 0; n <= 2 * R; n++) q += t[(j - j0 + n) * w + i - i0] * k[n]; let y = q / ks / 20 - 100; const o = h(i, j), g = 1 - ss(110, 420, d); y = o + (y - o) * g;
+    let W = 0, E = 0; for (const r of A.runways) { const u = r.b[0] - r.a[0], v = r.b[1] - r.a[1], L = Math.hypot(u, v), s = ((x - r.a[0]) * u + (z - r.a[1]) * v) / L, off = Math.abs(((x - r.a[0]) * v - (z - r.a[1]) * u) / L), e = Math.max(off - r.w / 2 - 60, Math.max(-s, s - L) - 260), q2 = 1 - ss(0, 360, e); if (q2 > W) { W = q2; E = r.ea + (r.eb - r.ea) * Math.min(1.08, Math.max(-.08, s / L)); } }
+    out.push(j * N + i, y + (E - y) * W); }
+  for (let i = 0; i < out.length; i += 2) H[out[i]] = (out[i + 1] + 100) * 20;
+}
 const chunks = [];
 export async function buildTerrain(root) {
-  const [hb, fb, near, mid, far, dirt, grass] = await Promise.all([getBin('world/height.bin'), getBin('world/height_far.bin'), wtex('world/sat_near.webp'), wtex('world/sat_mid.webp'), wtex('world/sat_far.webp'), tile('textures/dirt_d.webp', true), tile('textures/grass_d.webp', true)]); H = new Uint16Array(hb); F = new Uint16Array(fb);
+  const [A, hb, fb, near, mid, far, dirt, grass] = await Promise.all([getJSON('world/ubbb.json'), getBin('world/height.bin'), getBin('world/height_far.bin'), wtex('world/sat_near.webp'), wtex('world/sat_mid.webp'), wtex('world/sat_far.webp'), tile('textures/dirt_d.webp', true), tile('textures/grass_d.webp', true)]); H = Float32Array.from(new Uint16Array(hb)); F = new Uint16Array(fb); grade(A);
   const uniforms = { sN: { value: near }, sM: { value: mid }, sF: { value: far }, dT: { value: dirt }, gT: { value: grass } };
-  const sat = `uniform sampler2D sN,sM,sF,dT,gT; float satRough;
-    vec3 sat(vec2 w){ vec3 c = texture2D(sF, w/163840.+.5).rgb; float a = max(abs(w.x),abs(w.y)); c = mix(texture2D(sM, w/40960.+.5).rgb, c, smoothstep(18500.,20300.,a)); return mix(texture2D(sN, w/16384.+.5).rgb, c, smoothstep(7400.,8150.,a)); }`;
+  const sat = `uniform sampler2D sN,sM,sF,dT,gT,esT; uniform vec4 esB; float satRough;
+    vec3 sat(vec2 w){ vec3 c = texture2D(sF, w/163840.+.5).rgb; float a = max(abs(w.x),abs(w.y)); c = mix(texture2D(sM, w/40960.+.5).rgb, c, smoothstep(18500.,20300.,a)); c = mix(texture2D(sN, w/16384.+.5).rgb, c, smoothstep(7400.,8150.,a)); vec2 e = (w-esB.xy)/esB.z, d = min(e,1.-e); float k = esB.w*smoothstep(0.,.06,min(d.x,d.y)); return k>0. ? mix(c, textureGrad(esT,e,dFdx(w)/esB.z,dFdy(w)/esB.z).rgb, k) : c; }`;
   const mat = outside(new T.MeshStandardMaterial({ roughness: 1 }), 'terrain', { uniforms, frag: sat, color: `
       vec2 w = vWp.xz+org.xz; float D = length(vWp-cameraPosition); vec3 c = sat(w); float lum = dot(c,vec3(.3,.59,.11)), green = smoothstep(-.01,.05,c.g-max(c.r,c.b)*.97);
-      c = mix(vec3(lum), c, .82)*vec3(.50,.485,.46);
+      c = mix(vec3(lum)*vec3(1.08,1.,.88), c, .55)*vec3(.47,.455,.43);
       c = c/(1.+max(0.,dot(c,vec3(.33))-.2)*1.5);
       float n = vnoise(w*.11)*.5+vnoise(w*.031)*.3+vnoise(w*.9)*.2; c *= mix(1., .78+.44*n, exp(-D/5200.));
       vec2 u1 = w/3.7, u2 = mat2(.8,.6,-.6,.8)*w/17.; vec3 d1 = mix(texture2D(dT,u1).rgb/max(textureLod(dT,u1,9.).rgb,.02), texture2D(gT,u1).rgb/max(textureLod(gT,u1,9.).rgb,.02), green), d2 = texture2D(dT,u2).rgb/max(textureLod(dT,u2,9.).rgb,.02);

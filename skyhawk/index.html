@@ -3,36 +3,41 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23111'/%3E%3Cpath d='M4 16h24M16 9v14' stroke='%23e8571a' stroke-width='3'/%3E%3C/svg%3E">
-<title>Skyhawk 172S simulyatoru</title>
+<title>A320 simulyatoru</title>
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="Uçuş görünüşü"></canvas>
 <div id="tip" hidden></div>
 <div id="msg" role="status"></div>
+<div id="credit">© OpenStreetMap contributors | Sentinel-2 cloudless 2016 by EOX (Copernicus)</div>
 <div id="hud" hidden></div>
-<div id="load"><h1>172S Skyhawk</h1><p id="loadtext">Yüklənir…</p><div class="bar"><i id="bar"></i></div></div>
+<div id="guide" hidden></div>
+<div id="load"><h1>A320 uçuş oyunu</h1><p id="loadtext">Yüklənir…</p><div class="bar"><i id="bar"></i></div></div>
 <section id="menu" hidden aria-label="Menyu">
   <div class="box">
-    <h1 id="title">172S Skyhawk</h1>
+    <h1 id="title">A320 uçuş oyunu</h1>
     <p id="result" hidden></p>
     <div class="grid">
-      <label>Hava limanı <select id="field"><option value="0">Heydər Əliyev (UBBB), zolaq 34, 4180 m</option><option value="1">Heydər Əliyev (UBBB), zolaq 35, 3360 m</option><option value="2">Zabrat (UBTT), zolaq 34, 850 m</option></select></label>
-      <label>Başlanğıc <select id="start"><option value="ready">Zolaqda, mühərrik işləyir</option><option value="cold">Zolaqda, mühərrik sönülü</option><option value="air">Havada, enişə 5,5 km</option></select></label>
+      <label>Hava limanı <select id="field"><option value="2">Heydər Əliyev (UBBB), Terminal 1, dayanacaq A02</option><option value="0">Heydər Əliyev (UBBB), zolaq 34, 4000 m</option><option value="1">Heydər Əliyev (UBBB), zolaq 35, 3200 m</option></select></label>
+      <label>Başlanğıc <select id="start"><option value="ready">Yerdə, mühərriklər işləyir</option><option value="cold">Yerdə, hər şey sönülü</option><option value="air">Havada, enişə 5,5 km (yalnız zolaq seçiləndə)</option></select></label>
       <label>Külək <select id="wind"><option value="0">Sakit</option><option value="7" selected>Yüngül, 340° / 7 düyün</option><option value="16">Güclü, 340° / 16 düyün</option></select></label>
       <label>İşıq <select id="light"><option value="day">Gündüz</option><option value="night">Gecə</option></select></label>
       <label>Keyfiyyət <select id="quality"><option value="low">Aşağı</option><option value="medium">Orta</option><option value="high">Yüksək</option></select></label>
       <label class="chk"><input id="assist" type="checkbox" checked> İdarə köməyi (klaviatura üçün)</label>
+      <label class="chk"><input id="guideon" type="checkbox" checked> Təlimatları göstər</label>
       <label class="chk"><input id="hudon" type="checkbox"> Ekranda sürət və hündürlük</label>
       <label class="chk"><input id="snd" type="checkbox" checked> Səs</label>
     </div>
     <div class="row"><button id="go" class="main">Uçuşa başla</button><button id="resume" hidden>Davam et</button></div>
     <table>
-      <tr><td><kbd>S</kbd> <kbd>W</kbd></td><td>burun yuxarı / aşağı (və ya oxlar)</td><td><kbd>Shift</kbd> <kbd>Ctrl</kbd></td><td>qaz artır / azalt (<kbd>Z</kbd> də azaldır)</td></tr>
-      <tr><td><kbd>A</kbd> <kbd>D</kbd></td><td>sola / sağa əyilmə</td><td><kbd>F</kbd> <kbd>R</kbd></td><td>flaplar aşağı / yuxarı</td></tr>
-      <tr><td><kbd>Q</kbd> <kbd>E</kbd></td><td>sükan pedalları, yerdə dönmə</td><td><kbd>B</kbd></td><td>əyləc (basıb saxlayın)</td></tr>
-      <tr><td><kbd>G</kbd> <kbd>T</kbd></td><td>trimmer: burun yuxarı / aşağı</td><td><kbd>I</kbd></td><td>mühərriki avtomatik işə sal</td></tr>
-      <tr><td><kbd>0</kbd>–<kbd>6</kbd></td><td>kabin görünüşləri</td><td><kbd>C</kbd> <kbd>V</kbd></td><td>xarici kameralar</td></tr>
+      <tr><td><kbd>S</kbd> <kbd>W</kbd></td><td>burun yuxarı / aşağı (və ya oxlar)</td><td><kbd>Shift</kbd> <kbd>Ctrl</kbd></td><td>qaz artır / azalt, yerdə revers (<kbd>Z</kbd> də azaldır)</td></tr>
+      <tr><td><kbd>A</kbd> <kbd>D</kbd></td><td>sola / sağa əyilmə</td><td><kbd>F</kbd> <kbd>R</kbd></td><td>flap: bir pillə aşağı / yuxarı</td></tr>
+      <tr><td><kbd>Q</kbd> <kbd>E</kbd></td><td>sükan pedalları, yerdə dönmə</td><td><kbd>B</kbd> <kbd>N</kbd></td><td>əyləc (basıb saxlayın); dayanacaq əyləci</td></tr>
+      <tr><td><kbd>G</kbd> <kbd>T</kbd></td><td>trimmer: burun yuxarı / aşağı</td><td><kbd>I</kbd></td><td>hər şeyi avtomatik işə sal</td></tr>
+      <tr><td><kbd>0</kbd>–<kbd>6</kbd></td><td>kabin: pilot, panel, orta, pedestal, sol, sağ, tavan (<kbd>X</kbd> geniş)</td><td><kbd>C</kbd> <kbd>V</kbd></td><td>xarici kameralar</td></tr>
+      <tr><td><kbd>7</kbd> <kbd>8</kbd> <kbd>9</kbd></td><td>yandan, öndən, arxadan</td><td><kbd>L</kbd> <kbd>K</kbd> <kbd>J</kbd></td><td>şassi; spoyler; spoyler ARM</td></tr>
+      <tr><td><kbd>Y</kbd></td><td>yedək maşını: çağır, dayandır, davam et (<kbd>Q</kbd> <kbd>E</kbd> burnu döndərir)</td><td><kbd>O</kbd> <kbd>H</kbd> <kbd>M</kbd></td><td>Bakı hava limanı: havadan, Terminal 1, apron</td></tr>
       <tr><td><kbd>P</kbd> <kbd>Esc</kbd></td><td>fasilə və menyu</td><td><kbd>U</kbd></td><td>sürət və hündürlük göstəricisi</td></tr>
     </table>
     <p class="dim">Kabindəki düymələri siçanla basın, qolları sürüşdürün və ya təkərlə çevirin. Boş yerdə sürüşdürmək ətrafa baxır. Bu, əyləncə oyunudur, real uçuş təlimi deyil.</p>

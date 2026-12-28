@@ -11,7 +11,7 @@ export class Pipeline {
       varying vec2 vUv; uniform highp sampler2D tD; uniform mat4 pI,P; uniform vec2 res; uniform float radius,inten;
       vec3 vp(vec2 u){ float d=texture2D(tD,u).x; vec4 q=pI*vec4(vec3(u,d)*2.-1.,1.); return q.xyz/q.w; }
       float h(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
-      void main(){ vec3 p=vp(vUv); if(-p.z>40.){ gl_FragColor=vec4(1.); return; } vec2 e=1./res;
+      void main(){ vec3 p=vp(vUv); if(-p.z>180.){ gl_FragColor=vec4(1.); return; } vec2 e=1./res;
         vec3 l=vp(vUv-vec2(e.x,0.)),r=vp(vUv+vec2(e.x,0.)),b=vp(vUv-vec2(0.,e.y)),t=vp(vUv+vec2(0.,e.y));
         vec3 dx=abs(l.z-p.z)<abs(r.z-p.z)?p-l:r-p, dy=abs(b.z-p.z)<abs(t.z-p.z)?p-b:t-p; vec3 n=normalize(cross(dx,dy));
         float R=max(radius, -p.z*.012), rs=R*P[1][1]/-p.z*.5; rs=min(rs,.22); float a0=h(gl_FragCoord.xy)*6.2832, j=h(gl_FragCoord.yx+17.), o=0.; const int N=16;

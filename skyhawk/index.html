@@ -11,22 +11,27 @@
 <div id="tip" hidden></div>
 <div id="msg" role="status"></div>
 <div id="credit">© OpenStreetMap contributors | Sentinel-2 cloudless 2016 by EOX (Copernicus)</div>
+<div id="mission" hidden></div>
 <div id="hud" hidden></div>
 <div id="guide" hidden></div>
+<div id="warn" role="alert" hidden></div>
 <div id="load"><h1>A320 uçuş oyunu</h1><p id="loadtext">Yüklənir…</p><div class="bar"><i id="bar"></i></div></div>
 <section id="menu" hidden aria-label="Menyu">
   <div class="box">
     <h1 id="title">A320 uçuş oyunu</h1>
     <p id="result" hidden></p>
     <div class="grid">
-      <label>Hava limanı <select id="field"><option value="2">Heydər Əliyev (UBBB), Terminal 1, dayanacaq A02</option><option value="0">Heydər Əliyev (UBBB), zolaq 34, 4000 m</option><option value="1">Heydər Əliyev (UBBB), zolaq 35, 3200 m</option></select></label>
+      <label>Hava limanı <select id="field"><option value="0">Heydər Əliyev (UBBB), zolaq 34, 4000 m</option><option value="2">Heydər Əliyev (UBBB), Terminal 1, dayanacaq A02</option><option value="1">Heydər Əliyev (UBBB), zolaq 35, 3200 m</option></select></label>
       <label>Başlanğıc <select id="start"><option value="ready">Yerdə, mühərriklər işləyir</option><option value="cold">Yerdə, hər şey sönülü</option><option value="air">Havada, enişə 5,5 km (yalnız zolaq seçiləndə)</option></select></label>
       <label>Külək <select id="wind"><option value="0">Sakit</option><option value="7" selected>Yüngül, 340° / 7 düyün</option><option value="16">Güclü, 340° / 16 düyün</option></select></label>
       <label>İşıq <select id="light"><option value="day">Gündüz</option><option value="night">Gecə</option></select></label>
       <label>Keyfiyyət <select id="quality"><option value="low">Aşağı</option><option value="medium">Orta</option><option value="high">Yüksək</option></select></label>
       <label class="chk"><input id="assist" type="checkbox" checked> İdarə köməyi (klaviatura üçün)</label>
+      <label class="chk"><input id="easy" type="checkbox"> Asan rejim: S ilə maşınsız geri getmək</label>
+      <label class="chk"><input id="navon" type="checkbox" checked> Tapşırıq: Bakı–İstanbul naviqasiyası</label>
       <label class="chk"><input id="guideon" type="checkbox" checked> Təlimatları göstər</label>
       <label class="chk"><input id="hudon" type="checkbox"> Ekranda sürət və hündürlük</label>
+      <label class="chk"><input id="shake" type="checkbox"> Kamera titrəməsi (turbulentlik, qaçış, toxunma)</label>
       <label class="chk"><input id="snd" type="checkbox" checked> Səs</label>
     </div>
     <div class="row"><button id="go" class="main">Uçuşa başla</button><button id="resume" hidden>Davam et</button></div>
@@ -34,11 +39,12 @@
       <tr><td><kbd>S</kbd> <kbd>W</kbd></td><td>burun yuxarı / aşağı (və ya oxlar)</td><td><kbd>Shift</kbd> <kbd>Ctrl</kbd></td><td>qaz artır / azalt, yerdə revers (<kbd>Z</kbd> də azaldır)</td></tr>
       <tr><td><kbd>A</kbd> <kbd>D</kbd></td><td>sola / sağa əyilmə</td><td><kbd>F</kbd> <kbd>R</kbd></td><td>flap: bir pillə aşağı / yuxarı</td></tr>
       <tr><td><kbd>Q</kbd> <kbd>E</kbd></td><td>sükan pedalları, yerdə dönmə</td><td><kbd>B</kbd> <kbd>N</kbd></td><td>əyləc (basıb saxlayın); dayanacaq əyləci</td></tr>
-      <tr><td><kbd>G</kbd> <kbd>T</kbd></td><td>trimmer: burun yuxarı / aşağı</td><td><kbd>I</kbd></td><td>hər şeyi avtomatik işə sal</td></tr>
+      <tr><td><kbd>G</kbd> <kbd>T</kbd></td><td>təkəri yığ / aç; avtopilot</td><td><kbd>I</kbd></td><td>hər şeyi avtomatik işə sal</td></tr>
       <tr><td><kbd>0</kbd>–<kbd>6</kbd></td><td>kabin: pilot, panel, orta, pedestal, sol, sağ, tavan (<kbd>X</kbd> geniş)</td><td><kbd>C</kbd> <kbd>V</kbd></td><td>xarici kameralar</td></tr>
-      <tr><td><kbd>7</kbd> <kbd>8</kbd> <kbd>9</kbd></td><td>yandan, öndən, arxadan</td><td><kbd>L</kbd> <kbd>K</kbd> <kbd>J</kbd></td><td>şassi; spoyler; spoyler ARM</td></tr>
-      <tr><td><kbd>Y</kbd></td><td>yedək maşını: çağır, dayandır, davam et (<kbd>Q</kbd> <kbd>E</kbd> burnu döndərir)</td><td><kbd>O</kbd> <kbd>H</kbd> <kbd>M</kbd></td><td>Bakı hava limanı: havadan, Terminal 1, apron</td></tr>
+      <tr><td><kbd>7</kbd> <kbd>8</kbd> <kbd>9</kbd></td><td>yandan, öndən, arxadan</td><td><kbd>K</kbd> <kbd>J</kbd></td><td>spoyler; spoyler ARM</td></tr>
+      <tr><td><kbd>Y</kbd></td><td>yedək maşını: çağır / ayır. Qoşulanda <kbd>S</kbd> geri, <kbd>W</kbd> irəli, <kbd>A</kbd> <kbd>D</kbd> quyruq sola / sağa; <kbd>Enter</kbd> yuxarıdan / kabin</td><td><kbd>O</kbd> <kbd>H</kbd> <kbd>M</kbd></td><td>Bakı hava limanı: havadan, Terminal 1, apron</td></tr>
       <tr><td><kbd>P</kbd> <kbd>Esc</kbd></td><td>fasilə və menyu</td><td><kbd>U</kbd></td><td>sürət və hündürlük göstəricisi</td></tr>
+      <tr><td><kbd>,</kbd> <kbd>.</kbd></td><td>vaxtı yavaşlat / sürətləndir (16×-ə qədər)</td><td><kbd>Tab</kbd></td><td>naviqasiya panelini gizlət / göstər (<kbd>[</kbd> <kbd>]</kbd> trimmer)</td></tr>
     </table>
     <p class="dim">Kabindəki düymələri siçanla basın, qolları sürüşdürün və ya təkərlə çevirin. Boş yerdə sürüşdürmək ətrafa baxır. Bu, əyləncə oyunudur, real uçuş təlimi deyil.</p>
     <p class="dim">Xəritə məlumatı © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap iştirakçıları</a> (ODbL). Peyk şəkli: <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a>, EOX IT Services GmbH (dəyişdirilmiş Copernicus Sentinel 2016 məlumatı, CC BY 4.0), rəngləri dəyişdirilib. Relyef: AWS Terrain Tiles.</p>

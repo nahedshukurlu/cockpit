@@ -21,3 +21,21 @@ table{border-collapse:collapse;font-size:13px;color:#c6c9cd}td{padding:3px 14px 
 #guide li.ok { color: #8fce9c; }
 #guide li span:first-child { display: flex; gap: 3px; }
 #guide p { margin: 8px 0 0; color: #b9bdc2; font-size: 13px; }
+#warn { position: fixed; left: 50%; bottom: 9%; transform: translateX(-50%); background: #ffc21a; color: #1a1200; font-weight: 700; font-size: 18px; padding: 9px 18px; border-radius: 5px; pointer-events: none; }
+/* Mission guidance */
+#mission { position: fixed; inset: 0; pointer-events: none; font-variant-numeric: tabular-nums; }
+.green { color: #5fe39a; } .yellow { color: #ffd23e; } .red { color: #ff8b7a; }
+#mbar { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); width: min(620px, calc(100vw - 580px)); min-width: 470px; background: rgba(14,16,19,.86); border-radius: 6px; padding: 8px 12px 9px; }
+#mbar ol { list-style: none; margin: 0; padding: 0; display: flex; justify-content: space-between; gap: 6px; font-size: 13px; color: #8b9198; }
+#mbar li { display: flex; align-items: center; gap: 5px; white-space: nowrap; } #mbar li b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-content: center; font-size: 12px; background: #2c3138; }
+#mbar li.done { color: #5fe39a; } #mbar li.done b { background: #1d5a3a; color: #dfffec; } #mbar li.now { color: #fff; font-weight: 700; } #mbar li.now b { background: #e8571a; } #mbar li.next { color: #cfd3d8; } #mbar li.next b { outline: 1px solid #cfd3d8; }
+#mbar p { margin: 7px 0 0; font-size: 19px; line-height: 1.25; font-weight: 700; color: #fff; display: flex; gap: 9px; align-items: center; justify-content: center; } #mbar p.red { color: #ff8b7a; } #mbar .keys { display: flex; gap: 4px; } #mbar .keys:empty { display: none; } #mbar kbd { font-size: 16px; padding: 3px 9px; background: #e8e9ea; color: #14171b; }
+#nav { position: absolute; right: 10px; top: 10px; width: 252px; background: rgba(14,16,19,.84); border-radius: 6px; padding: 9px 12px 8px; }
+#nav h2 { margin: 0 0 4px; font-size: 14px; } #nav .top { display: grid; grid-template-columns: 62px 1fr; gap: 10px; align-items: center; } #nav .arr svg { width: 60px; height: 60px; display: block; transition: transform .15s linear; } #nav .arr path { fill: #fff; } #nav .arr.green path { fill: #5fe39a; } #nav .arr.yellow path { fill: #ffd23e; } #nav .arr.red path { fill: #ff8b7a; }
+#nav dl { margin: 0; } #nav dt { color: #b3b8be; font-size: 11.5px; line-height: 1.2; } #nav dd { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.25; white-space: nowrap; } #nav dd small { font-size: 13px; font-weight: 400; color: #b3b8be; } #nav .hd { display: grid; grid-template-columns: 1fr; gap: 2px; } #nav .hd div { display: flex; justify-content: space-between; align-items: baseline; }
+#nav .cmd { margin: 5px 0; font-size: 16px; font-weight: 700; } #nav .gr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; } #nav canvas { width: 100%; height: 86px; display: block; background: rgba(255,255,255,.05); border-radius: 4px; } #nav .foot { margin: 5px 0 0; font-size: 11.5px; color: #b3b8be; }
+.mark { position: absolute; left: 0; top: 0; font-size: 13px; white-space: nowrap; color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; } .mark i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border: 3px solid #ffd23e; transform: rotate(45deg); } .mark.apt i { border-color: #fff; border-radius: 50%; } .mark svg { display: none; } .mark b, .mark span { position: relative; left: 20px; top: 2px; margin-right: 6px; }
+.mark.apt b, .mark.apt span { top: -20px; }
+.mark.out i { border: 0; border-radius: 0; transform: none; left: -13px; top: -13px; width: 26px; height: 26px; } .mark.out svg { display: block; width: 26px; } .mark.out path { fill: #ffd23e; stroke: #111; stroke-width: 5; } .mark.apt.out path { fill: #fff; } .mark.rt b, .mark.rt span { left: auto; } .mark.rt { margin-left: -150px; width: 134px; text-align: right; } .mark.rt i { left: auto; right: -29px; }
+body.mission #msg { top: 118px; } body.mission #guide { top: 92px; } body.mission #hud { right: auto; left: 16px; top: auto; bottom: 16px; }
+@media (max-height: 640px) { #nav canvas { display: none; } }

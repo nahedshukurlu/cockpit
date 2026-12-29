@@ -1,25 +1,29 @@
-/* Numbers for the 172S. "POH" = Information Manual Rev. 5; the rest are published 172-class values tuned until test/performance.mjs matches the POH tables. */
-export const LB = .45359237, KT = .514444, FT = .3048, GAL_KG = 2.721;   // 6 lb per US gallon
+/* Numbers for the A320 with CFM56 engines. Weights, dimensions, thrust and limits are published values; aerodynamic coefficients are typical for the class and tuned until test/performance.mjs passes. */
+export const KT = .514444, FT = .3048;
 export const D = {
-  S: 16.17, b: 11.0, c: 1.494,
-  emptyKg: 1663 * LB, maxKg: 2550 * LB,           // POH: 2550 lb max takeoff
-  I: [1285, 2667, 1825],                          // about x (pitch) uses I[2]; roll I[0]; yaw I[1], kg m2
-  cg: [0, -.22, .3],                              // body frame, metres (x right, y up, z aft)
-  gear: [ // contact point (already includes static sag), spring, damper, steer, brake
-    { p: [0, -1.42, -1.12], k: 36000, c: 3200, steer: 1 }, { p: [-1.12, -1.405, .53], k: 62000, c: 6200, brake: 1 }, { p: [1.12, -1.405, .53], k: 62000, c: 6200, brake: 1 }],
-  hard: [[-5.6, .32, .4], [5.6, .32, .4], [0, -.67, 4.7], [0, -.86, -1.7], [0, .55, .4], [0, 1.0, 5.6]],
-  CL0: .3, CLa: 5.05, CLde: .43, CLq: 3.9, aStall: .288, stallK: 55,
-  dCLf: [0, .2, .33, .44], dCDf: [0, .006, .02, .046], dCmf: [0, .012, .022, .03], dAsf: [0, -.012, -.02, -.028],
-  CD0: .0325, k: .061, CDb: .17,
-  Cm0: .035, Cma: -.95, Cmq: -14, Cmad: -5, Cmde: -1.2,
-  CYb: -.35, CYdr: .187, Clb: -.092, Clp: -.48, Clr: .1, Clda: .17, Cldr: .012, Cnb: .068, Cnp: -.028, Cnr: -.105, Cnda: -.012, Cndr: -.068,
-  de: [-28, 23], da: 18, dr: 16.5,                // control travel, degrees
-  prop: 1.93, je: 2.0, torque: 496, friction: 22,   // 76 in propeller (POH); 180 BHP at 2700 (POH)
-  Vne: 163, usable: 53
+  S: 122.6, b: 34.1, c: 4.19,
+  emptyKg: 42600, maxKg: 78000, pax: 150, paxKg: 100,   // 150 passengers with bags
+  I: [1.28e6, 4.4e6, 3.3e6],                            // roll, yaw, pitch, kg m2
+  cg: [0, -.22, -.3],                                    // body frame, metres (x right, y up, z aft)
+  gear: [ // contact point (with static sag), spring, damper
+    { p: [0, -1.56, -12.11], k: 4e5, c: 6e4, steer: 1 }, { p: [-3.8, -1.483, .53], k: 2e6, c: 2.6e5, brake: 1 }, { p: [3.8, -1.483, .53], k: 2e6, c: 2.6e5, brake: 1 }],
+  tail: [0, 1.47, 14], hard: [[-17.9, 2.9, 4.5], [17.9, 2.9, 4.5], [-5.75, -.73, -3], [5.75, -.73, -3], [0, .4, -14], [0, .35, 0], [0, 6.5, 4]],
+  CL0: .28, CLa: 5.6, CLde: .3, CLq: 5, stallK: 45,
+  flap: [0, 10, 15, 20, 35], dCLf: [0, .33, .5, .66, .98], dCDf: [0, .016, .028, .042, .085], dCmf: [0, -.02, -.03, -.04, -.06], as: [.225, .275, .285, .29, .3],   // by flap angle; the slats raise the stall angle
+  CD0: .0202, k: .0415, CDgear: .019, CDspoil: .045, CLspoil: .3, CDb: .3,
+  Cm0: .02, Cma: -1.15, Cmq: -24, Cmad: -7, Cmde: 1.25, Cmtrim: .6,
+  CYb: -.75, CYdr: .19, Clb: -.11, Clp: -.46, Clr: .14, Clda: .13, Cldr: .012, Cnb: .13, Cnp: -.03, Cnr: -.2, Cndr: .1,
+  de: .5, da: .35, dr: .44,                             // control travel, radians
+  T0: 118e3, arm: 5.75,                                 // newtons per engine at take-off, metres from the centre line
+  Vmo: 350, Mmo: .82, Vlo: 220, Vle: 250
 };
-/* KCAS -> KIAS, POH Figure 5-1 */
-const CAL = [[[0, 0], [46, 36], [56, 50], [62, 60], [70, 70], [78, 80], [87, 90], [97, 100], [107, 110], [117, 120], [127, 130], [137, 140], [147, 150], [157, 160], [190, 194]], [[0, 0], [44, 30], [51, 40], [57, 50], [63, 60], [71, 70], [80, 80], [89, 90], [99, 100], [109, 110], [140, 141]], [[0, 0], [43, 30], [50, 40], [56, 50], [63, 60], [72, 70], [81, 80], [86, 85], [120, 119]]];
-const lerp = (t, v) => { for (let i = 1; i < t.length; i++) if (v <= t[i][0]) { const [a, p] = t[i - 1], [b, q] = t[i]; return p + (q - p) * (v - a) / (b - a); } return t[t.length - 1][1]; };
-export const kias = (kcas, flap) => { const f = Math.min(2, flap / 10), i = Math.min(1, Math.floor(f)), u = f - i; return lerp(CAL[i], kcas) * (1 - u) + lerp(CAL[i + 1], kcas) * u; };
-/* International standard atmosphere */
-export const isa = h => { const T = 288.15 - .0065 * h, p = 101325 * (T / 288.15) ** 5.2559; return { T, p, rho: p / (287.05 * T) }; };
+/* International standard atmosphere, troposphere and lower stratosphere */
+export const isa = h => { const low = Math.min(h, 11000), T = 288.15 - .0065 * low; let p = 101325 * (T / 288.15) ** 5.2559; if (h > 11000) p *= Math.exp(-9.80665 * (h - 11000) / (287.05 * T)); return { T, p, rho: p / (287.05 * T), a: Math.sqrt(1.4 * 287.05 * T) }; };
+/* True airspeed (m/s) to calibrated airspeed (m/s) and back */
+export const casOf = (v, h) => { const s = isa(h), qc = s.p * ((1 + .2 * (v / s.a) ** 2) ** 3.5 - 1); return 340.294 * Math.sqrt(5 * ((qc / 101325 + 1) ** (2 / 7) - 1)); };
+export const tasOf = (c, h) => { const s = isa(h), qc = 101325 * ((1 + .2 * (c / 340.294) ** 2) ** 3.5 - 1); return s.a * Math.sqrt(5 * ((qc / s.p + 1) ** (2 / 7) - 1)); };
+export const interp = (x, X, Y) => { if (x <= X[0]) return Y[0]; for (let i = 1; i < X.length; i++) if (x <= X[i]) return Y[i - 1] + (Y[i] - Y[i - 1]) * (x - X[i - 1]) / (X[i] - X[i - 1]); return Y[Y.length - 1]; };
+/* Share of take-off thrust for a fan speed; how thrust falls with height and Mach number; fuel per newton second */
+export const thrustFrac = n1 => interp(n1, [0, 19.4, 40, 60, 84, 88, 92.5], [0, .028, .15, .38, .8, .9, 1]);
+export const lapse = (h, M) => { const s = isa(h), d = s.p / 101325 * (1 + .2 * M * M) ** 3.5; return d * (1 - .33 * Math.sqrt(M)) * (1 + .16 * Math.min(1, h / 11000)); };
+export const tsfc = M => (9.4 + 9.2 * M) * 1e-6;

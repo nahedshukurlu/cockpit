@@ -52,3 +52,8 @@ FlightGear-dən götürülmüş 3D modellər və teksturalar silinib. Layihənin
 - Zolaq astanalarının hündürlüyü: OurAirports (ictimai mülkiyyət).
 - Binalar, texnika və dayanan təyyarələr bu layihə üçün kodla qurulub. TURAC AIR, NARJET, ULDUZ və YEL KARGO uydurma livreyalardır.
 - İstəyə bağlı peyk axını: Esri World Imagery. Yalnız yaddaşda saxlanır, fayla yazılmır, mənbə ekranda göstərilir.
+- `public/world/ltfj.json`: © OpenStreetMap iştirakçıları, ODbL 1.0 (`tools/make-ltfj.mjs` ilə yaradılır). Faktlar DHMİ AIP Türkiyə, AD 2 LTFJ sənədindəndir; xəritənin özü layihəyə daxil edilməyib.
+- `public/world/ltfj_sat.webp`: dəyişdirilmiş Copernicus Sentinel məlumatı 2026 (Sentinel-2, 05.09.2026, `tools/make-ltfj-sat.mjs`).
+- `public/world/ltfj_land.json`: © OpenStreetMap iştirakçıları, ODbL 1.0 (`tools/make-ltfj.mjs`).
+- `public/world/ltfj_h.bin`: AWS Terrain Tiles (Terrarium; Tilezen/Mapzen, SRTM və b.) və DHMİ AIP hündürlükləri (`tools/make-ltfj-ground.mjs`).
+- LTFJ binaları kodla qurulub. Fotolar yalnız istinad üçün baxılıb, siyahı `docs/gyd-saw/4-sabiha-gokcen-yer-binalar.md` faylındadır.

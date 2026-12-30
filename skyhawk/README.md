@@ -23,11 +23,15 @@ Bu, əyləncə üçün oyundur, real uçuş təlimi üçün deyil.
 | X | Bütün kabin arxadan |
 | C, V | Xarici görünüşlər |
 | 7, 8, 9 | Yandan, öndən, arxadan |
-| Y | Yedək maşını (geri itələmə): çağırmaq, dayandırmaq, davam etmək; Q / E burnu döndərir |
+| Y | Yedək maşını (geri itələmə): çağırmaq və ayırmaq |
+| S, W, A, D (maşın qoşulu olanda) | Geri, irəli, quyruq sola, quyruq sağa |
+| Enter | Yuxarıdan görünüş / kabin |
+| S (menyuda "Asan rejim" seçiləndə, yerdə dayananda) | Maşınsız yavaş geri getmək |
 | O, H, M | Bakı hava limanı: havadan, Terminal 1-in önü, apron |
 | Shift / Ctrl | Qaz qolları irəli / geri (yerdə revers də) |
 | F, R | Flap bir pillə aşağı / yuxarı |
-| L, K, J | Şassi (yalnız havada), spoyler, spoyler ARM |
+| G, /, J | Təkər (yalnız havada), spoyler, spoyler ARM |
+| K | Uçuşu keç və enişə hazırlaş |
 | B, N | Əyləc, dayanacaq əyləci |
 | I | Hər şeyi avtomatik işə salmaq |
 | Sol / sağ düymə, təkər | Kabindəki düymə, qol və fırlanğaclar; sidestick və qollar sürüşdürülür |
@@ -64,3 +68,10 @@ Kabinin həndəsəsi dəyişəndə `public/textures/deck_light.bin` yenidən hes
 - `src/sim/`: fizika, sistemlər, idarəetmə, səs. `src/world/`: relyef, hava limanları, binalar, səma.
 - `tools/make-world.py`: `public/world` fayllarını OpenStreetMap, EOX və relyef plitələrindən yaradır.
 - `docs/4-ucus-hesabati.md`: nəyin dəqiq, nəyin sadələşdirilmiş olduğu.
+
+## Sabiha Gökçen (LTFJ)
+
+`ltfj.html`: 1–3-cü mərhələ (xəritə, yer səthi və işıqlar, binalar), `Gecə` düyməsi ilə. Hələ oyuna qoşulmayıb. Hesabatlar: `docs/gyd-saw/3-sabiha-gokcen-xerite.md`, `docs/gyd-saw/4-sabiha-gokcen-yer-binalar.md`.
+
+## Tapşırıq: Bakı–İstanbul
+Naviqasiya paneli, avtopilot (T), vaxt sürəti (, və .), A320 uçuş modeli: [docs/6-a-naviqasiya.md](docs/6-a-naviqasiya.md). Keçid (K) və Sabiha Gökçənə eniş: [docs/7-b-kecid-ve-enis.md](docs/7-b-kecid-ve-enis.md). Təqdimat, ulduzlar və gecə uçuşu: [docs/8-c-teqdimat-ve-netice.md](docs/8-c-teqdimat-ve-netice.md). Qayıdış, xəritə (M), qaz və əyləc göstəricisi: [docs/9-d-qayidis-ve-yoxlama.md](docs/9-d-qayidis-ve-yoxlama.md).

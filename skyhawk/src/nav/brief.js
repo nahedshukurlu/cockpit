@@ -1,0 +1,31 @@
+/* Landing briefing, the large 3-2-1, the height calls, the skip offer and the "try again" card. */
+import { hhmm } from './route.js';
+import { star } from './intro.js';
+import { CALLS, GEAR, START, startFt, SPEED } from './landing.js';
+const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const A = START / 1000, B = 6.85, X = k => 60 + (A - k) * 138.8, Y = k => k > B ? 62 : 62 + (B - k) / B * 208, km1 = m => (m / 1000).toFixed(1).replace('.', ','), num = v => v.toLocaleString('ru').replace(/\s/g, ' ');
+/* Side view: the path from the start of the preparation to the runway with the points where something has to be done. */
+const svg = id => { const pt = (k, n, top, a, b, key, up = 1) => { const x = X(k), y = Y(k), h = up ? y - 26 : y + 30; return `<g><circle cx="${x}" cy="${y}" r="13" class="pt"/><text x="${x}" y="${y + 5}" class="n">${n}</text><text x="${x + top}" y="${h - (up ? 18 : -18)}" class="a">${a}</text><text x="${x + top}" y="${h + (up ? 0 : 36)}" class="b">${b}${key ? ` · <tspan class="k">${key}</tspan>` : ''}</text></g>`; }; const plane = `<path transform="translate(${X(A) - 26} ${Y(A) - 1}) scale(.95)" class="pl" d="M-26-3C-14-8 12-8 24-3 27-1 27 2 23 3L-20 4-28 2-34-14H-28L-20-4ZM-2 0-14 12H-8L10 1Z"/>`;
+  return `<svg viewBox="0 0 1140 350" role="img" aria-label="Enişin yandan görünüşü"><path class="gr" d="M0 330V318C200 322 420 300 700 306 860 308 940 290 1000 286H1140V330Z"/>${id === '06R' ? '<path class="sea" d="M0 330V319H560V330Z"/>' : ''}<rect x="${X(0) - 2}" y="280" width="88" height="7" class="rw"/><text x="${X(0) + 42}" y="312" class="b">Zolaq ${id}</text><path class="way" d="M${X(A)} ${Y(A)}H${X(B)}L${X(0)} ${Y(0)}Q${X(0) + 18} 279 ${X(0) + 60} 279"/>${plane}${pt(7.06, 1, 12, 'Flap 1', '190 düyün', 'F', 0)}${pt(6.72, 2, 34, 'Flap 2', '190 düyün', 'F')}${pt(6.5, 3, 100, '3° yol', 'avtopilot enir', '', 1)}${pt(GEAR / 1000, 4, -6, 'Təkər', `${km1(GEAR)} km`, 'G', 0)}${pt(5.1, 5, 82, 'Flap 3, FULL', 'təkər açılandan sonra', 'F F')}${pt(3.3, 6, -44, 'İdarə səndə', '800 fut', 'T', 0)}${pt(.25, 7, -6, 'Burnu qaldır, qaz 0 %', '50 fut', 'S, Ctrl')}</svg>`; };
+export class Brief {
+  constructor(root) {
+    this.big = mk('div'); this.big.id = 'count'; this.big.hidden = true; this.big.append(this.bl = mk('span'), this.bn = mk('b')); this.call = mk('div'); this.call.id = 'call'; this.call.hidden = true;
+    this.offer = mk('section'); this.offer.id = 'offer'; this.offer.hidden = true; this.yes = mk('button', 'main', 'Uçuşu keç və enişə hazırlaş (K)'); this.no = mk('button', '', 'Uçuşa davam et (Enter)'); this.offer.append(this.yes, this.no);
+    this.card = mk('section'); this.card.id = 'brief'; this.card.hidden = true; root.append(this.big, this.call, this.offer, this.card);
+  }
+  /* m: the mission with its landing */
+  landing(m, go) { this.ft = startFt(m.land.rw); const c = this.card, b = mk('button', 'main', 'Enişə başla'); c.className = ''; const pic = mk('div', 'pic'); pic.innerHTML = svg(m.to.id); const l = mk('ul'); for (const [k, t] of [['8', 'Toxunandan sonra: Ctrl revers, B əyləc'], ['9', `Yaşıl xətlə dayanacaq ${m.land.stand}-ə: Q sola, E sağa. Sonra N və I`], ['✓', `İndi: ${km1(START)} km, ${num(this.ft)} fut, ${SPEED[0]} düyün, avtopilot aparır`]]) { const li = mk('li'); li.append(mk('b', '', k), mk('span', '', t)); l.append(li); } c.replaceChildren(mk('h2', '', `Enişə hazırlıq: ${m.to.short}, zolaq ${m.to.id}`), pic, l, b); this.show(b, go); }
+  retry(why, go) { const c = this.card, b = mk('button', 'main', 'Yenidən cəhd et (Enter)'); c.className = 'small'; c.replaceChildren(mk('h2', '', 'Enişi dayandırdıq'), mk('p', 'why', why), mk('p', '', `Enişə hazırlığın əvvəlinə qayıdacaqsınız: ${km1(START)} km, ${num(this.ft)} fut, ${SPEED[0]} düyün.`), b); this.show(b, go); }
+  /* r: from score.js; next: [text, what the main button does]; menu: what the other one does; sum: money of both flights or null */
+  result(r, next, menu, sum = null) {
+    const c = this.card, b = mk('button', 'main', next[0]), q = mk('button', '', 'Menyu'), num = v => Math.round(v).toLocaleString('ru').replace(/\s/g, ' '), st = mk('p', 'stars'), dl = mk('dl'); c.className = 'result'; st.setAttribute('role', 'img'); st.setAttribute('aria-label', `5 ulduzdan ${r.stars}`); for (let i = 0; i < 5; i++) st.append(star(i < r.stars, .25 + i * .22));
+    for (const [n, v, s, ok] of [['Sərnişin', String(r.pax), 'çatdırıldı', 1], [`${r.to.to} enmə`, hhmm(r.at, r.to.zone), r.late, r.onTime], ['Rahatlıq', `${r.comfort} %`, r.worst || 'sakit uçuş', r.comfort >= 80], ['Toxunma', `${r.vs} fut/dəq`, r.touch, r.vs <= 450]]) { const d = mk('div'); d.append(mk('dt', '', n), mk('dd', '', v), mk('p', ok ? 'green' : 'yellow', s)); dl.append(d); }
+    const two = mk('div', 'two'), ul = mk('ul', 'goals'); for (const [t, ok] of r.goals) { const li = mk('li', ok ? 'green' : 'no'); li.append(mk('b', '', ok ? '✓' : '✕'), mk('span', '', t)); ul.append(li); } const m = mk('table'); for (const [t, v] of [...r.money, ['Qazanc', r.total], ...(sum === null ? [] : [['İki uçuşun qazancı', sum]])]) { const tr = mk('tr'); tr.append(mk('td', '', t), mk('td', '', `${v < 0 ? '−' : ''}${num(Math.abs(v))} ₼`)); m.append(tr); } two.append(ul, m); const row = mk('div', 'row'); row.append(b, q); c.replaceChildren(mk('h2', '', 'Tapşırıq yerinə yetirildi'), st, dl, two, row); this.show(b, next[1]); q.onclick = () => { this.card.hidden = true; menu(); };
+  }
+  show(b, go) { this.card.hidden = false; b.onclick = () => { this.card.hidden = true; document.getElementById('view').focus(); go(); }; b.focus(); this.go = b; }
+  hide() { this.card.hidden = this.offer.hidden = this.big.hidden = this.call.hidden = true; this.n = null; }
+  /* n: 3, 2, 1 or 0 to hide. Returns true when the number has changed. */
+  count(label, n) { if (n === this.n) return false; this.n = n; this.big.hidden = !n; if (n) { this.bl.textContent = label; const b = mk('b', '', String(n)); this.bn.replaceWith(b); this.bn = b; } return !!n; }
+  height(v) { const e = this.call; e.hidden = false; e.textContent = v; clearTimeout(this.ct); this.ct = setTimeout(() => { e.hidden = true; }, v > 50 ? 1500 : 900); }
+}
+export { CALLS };

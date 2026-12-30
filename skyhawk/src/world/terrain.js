@@ -6,7 +6,9 @@ const HALF = 20480, N = 1025, CELL = 40, FN = 257, FCELL = 640, FHALF = HALF * 4
 let H, F;
 const h = (i, j) => H[j * N + i] / 20 - 100, f = (i, j) => F[Math.max(0, Math.min(FN - 1, j)) * FN + Math.max(0, Math.min(FN - 1, i))] / 20 - 100;
 /* Height of the drawn surface, using the same triangles as the mesh. */
+let other = null; export const useHeight = f => { const o = other; other = f; return o; };   // another airport can bring its own ground
 export function heightAt(x, z) {
+  if (other) return other(x, z);
   let u = (x + HALF) / CELL, v = (z + HALF) / CELL; const near = u >= 0 && v >= 0 && u < N - 1 && v < N - 1; if (!near) { u = (x + FHALF) / FCELL; v = (z + FHALF) / FCELL; } const g = near ? h : f, i = Math.floor(u), j = Math.floor(v); u -= i; v -= j;
   const b = g(i + 1, j), c = g(i, j + 1); let y; if (u + v <= 1) { const a = g(i, j); y = a + u * (b - a) + v * (c - a); } else { const d = g(i + 1, j + 1); y = d + (1 - u) * (c - d) + (1 - v) * (b - d); } return y < SEA ? SEA : y;
 }
@@ -53,5 +55,5 @@ export async function buildTerrain(root) {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setIndex(ix); add(root, g, mat); }
   const sea = outside(new T.MeshStandardMaterial({ roughness: .16 }), 'sea', { uniforms, frag: sat, color: 'vec2 w = vWp.xz+org.xz; float D = length(vWp-cameraPosition); diffuseColor.rgb = sat(w)*.42;', rough: 'roughnessFactor = mix(.14,.34,smoothstep(300.,9000.,D));', normal: `{ vec2 q = w*.12+time*vec2(.09,.16), r = w*.43-time*vec2(.22,.12), e = vec2(.35,0.); float fa = exp(-D/2600.); vec2 g = vec2(vnoise(q+e.xy)-vnoise(q-e.xy),vnoise(q+e.yx)-vnoise(q-e.yx))*.16+vec2(vnoise(r+e.xy)-vnoise(r-e.xy),vnoise(r+e.yx)-vnoise(r-e.yx))*.14*exp(-D/500.); normal = normalize((viewMatrix*vec4(normalize(vec3(-g.x*fa,1.,-g.y*fa)),0.)).xyz); }` });
   place(add(root, new T.PlaneGeometry(FHALF * 2.6, FHALF * 2.6, 40, 40).rotateX(-Math.PI / 2), sea), 0, SEA, 0);
-  return { lods, update(x, z) { for (const c of chunks) { const d = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - 1280, l = d < 3500 ? 0 : d < 8000 ? 1 : 2; if (l !== c.l) { c.l = l; c.geo.setIndex(lods[l]); } } } };
+  return { lods, far, update(x, z) { for (const c of chunks) { const d = Math.max(Math.abs(c.x - x), Math.abs(c.z - z)) - 1280, l = d < 3500 ? 0 : d < 8000 ? 1 : 2; if (l !== c.l) { c.l = l; c.geo.setIndex(lods[l]); } } } };
 }

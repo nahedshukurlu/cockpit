@@ -28,7 +28,13 @@ function runwayMaterial(r, aT) {
     if(e<0.){ m = bx(ax,hw-1.4,hw-.5); m = max(m, bx(-e,0.,1.8)*step(ax,hw)); float q = mod(-e,45.); m = max(m, bx(ax,0.,.45)*bx(q,6.,30.)); m = max(m, bx(abs(ax-(q-3.)*.32),0.,.55)*bx(q,3.,13.)); }
     float wear = .62+.38*vnoise(w*1.7)*vnoise(w*.23+4.)*1.9; c = mix(c, vec3(.74,.74,.71)*paving(w,D), clamp(m,0.,1.)*clamp(wear,0.,.95)); c = mix(c, vec3(.028), clamp(rub,0.,.86)); diffuseColor.rgb = c;` });
 }
-const LV = `attribute vec4 aC; varying vec3 vC; varying float vA; varying vec3 vWp; uniform float ph, night; void main(){ vWp=(modelMatrix*vec4(position,1.)).xyz; vec4 q=viewMatrix*vec4(vWp,1.); gl_Position=projectionMatrix*q; float d=max(length(q.xyz),1.), s=aC.w*ph/d; vC=aC.rgb; gl_PointSize=clamp(s*mix(.9,2.4,night),mix(1.2,1.7,night)*ph/900.,42.); vA=mix(.55,1.,night)*min(1.,mix(1500.,14000.,night)/d); gl_Position.z-=.00002*gl_Position.w; }`;
+const LV = `attribute vec4 aC; varying vec3 vC; varying float vA; varying vec3 vWp; uniform float ph, night; void main(){ vWp=(modelMatrix*vec4(position,1.)).xyz; vec4 q=viewMatrix*vec4(vWp,1.); gl_Position=projectionMatrix*q; float d=max(length(q.xyz),1.), s=aC.w*ph/d; vC=aC.rgb; gl_PointSize=clamp(s*mix(.9,2.4,night),mix(1.2,1.7,night)*ph/900.,42.); vA=mix(.55,1.,night)*min(1.,mix(1500.,14000.,night)/d); 
+#ifdef USE_REVERSED_DEPTH_BUFFER
+  gl_Position.z*=1.01;
+#else
+  gl_Position.z-=.00002*gl_Position.w;
+#endif
+ }`;
 const LF = HAZE.replace('uniform vec3 org', 'uniform vec3 org') + 'varying vec3 vC; varying float vA; varying vec3 vWp; void main(){ float r=length(gl_PointCoord-.5)*2.; float g=exp(-r*r*5.)-.0067; if(g<=0.) discard; gl_FragColor=vec4(vC*g*vA*mix(1.6,3.2,night),1.); }';
 export const lightU = { ...U, ph: { value: 900 } };
 export function points(root, list) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(list.flatMap(p => [p[0], p[1], p[2]]), 3)); g.setAttribute('aC', new T.Float32BufferAttribute(list.flatMap(p => [...p[3], p[4]]), 4)); g.computeBoundingSphere(); const m = new T.Points(g, new T.ShaderMaterial({ uniforms: lightU, vertexShader: LV, fragmentShader: LF, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); m.layers.set(LAYER); m.renderOrder = 20; root.add(m); return m; }

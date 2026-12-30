@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LTFJ: Sabiha Gökçen</title>
+<link rel="stylesheet" href="/src/style.css"><link rel="stylesheet" href="/src/ltfj/map.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Sabiha Gökçen xəritəsi"></canvas>
+<canvas id="names" aria-hidden="true"></canvas>
+<nav id="tabs" aria-label="Görünüşlər"></nav>
+<button id="night" aria-pressed="false" hidden>Gecə</button>
+<aside id="side">
+  <h1>Sabiha Gökçen (LTFJ)</h1>
+  <p class="dim">3-cü mərhələ: səthlər, işıqlar və binalar. Xəritə yalnız mövqeləri yoxlamaq üçündür.</p>
+  <label id="rwbox">Zolaq <select id="rw"></select></label>
+  <label id="dbox">Astanaya qədər <input id="dist" type="range" min="800" max="4500" step="100"><output id="dout"></output></label>
+  <fieldset id="layers"><legend>Qatlar</legend></fieldset>
+  <fieldset id="legend"><legend>Rənglər</legend></fieldset>
+</aside>
+<div id="pos" role="status"></div>
+<div id="credit"></div>
+<div id="load"><h1>Sabiha Gökçen</h1><p id="loadtext">Yüklənir…</p></div>
+<script type="module" src="/src/ltfj/map.js"></script>
+</body>
+</html>

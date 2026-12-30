@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { heightAt } from './terrain.js';
 export const O = { x: 3400, z: 1200 };       // local origin of airport meshes, keeps vertex numbers small
-const CELL = 40, HALF = 20480;
+export const GRID = { cell: 40, half: 20480 };   // must match the drawn terrain triangles
 export const sArea = p => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2;
 export const inside = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
 export const tris = (p, holes = []) => { const all = [p, ...holes].flat(); return T.ShapeUtils.triangulateShape(p.map(q => new T.Vector2(...q)), holes.map(h => h.map(q => new T.Vector2(...q)))).map(t => t.map(i => all[i])); };
@@ -11,7 +11,7 @@ const cut = (p, a, b, c) => { const o = []; for (let i = 0; i < p.length; i++) {
 export class Paint {
   constructor(extra) { this.pos = []; this.uv = []; this.ex = []; this.extra = extra; }
   convex(p, uv = (x, z) => [x, z], e = 0) {
-    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } const I = v => Math.floor((v + HALF) / CELL);
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } const CELL = GRID.cell, HALF = GRID.half, I = v => Math.floor((v + HALF) / CELL);
     for (let i = I(x0); i <= I(x1 - 1e-6); i++) for (let j = I(z0); j <= I(z1 - 1e-6); j++) { const X = i * CELL - HALF, Z = j * CELL - HALF; let q = p; if (x0 < X) q = cut(q, -1, 0, -X); if (x1 > X + CELL) q = cut(q, 1, 0, X + CELL); if (z0 < Z) q = cut(q, 0, -1, -Z); if (z1 > Z + CELL) q = cut(q, 0, 1, Z + CELL); if (q.length < 3) continue;
       for (const s of [1, -1]) { const h = cut(q, s, s, s * (X + Z + CELL)); if (h.length < 3) continue; const v = h.map(([x, z]) => [x, heightAt(x, z), z]), up = sArea(h) < 0; for (let k = 1; k < v.length - 1; k++) for (const a of up ? [v[0], v[k], v[k + 1]] : [v[0], v[k + 1], v[k]]) { this.pos.push(a[0] - O.x, a[1], a[2] - O.z); this.uv.push(...uv(a[0], a[2])); this.ex.push(e); } } }
   }

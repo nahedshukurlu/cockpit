@@ -7,8 +7,10 @@ export const distance = (a, b) => { const f = a[0] * D, g = b[0] * D, u = Math.s
 /* First direction of the great circle from a to b, degrees true. */
 export const bearing = (a, b) => { const f = a[0] * D, g = b[0] * D, l = (b[1] - a[1]) * D; return w360(Math.atan2(Math.sin(l) * Math.cos(g), Math.cos(f) * Math.sin(g) - Math.sin(f) * Math.cos(g) * Math.cos(l)) / D); };
 export const offset = (a, brg, dist) => { const f = a[0] * D, t = brg * D, d = dist / R, s = Math.sin(f) * Math.cos(d) + Math.cos(f) * Math.sin(d) * Math.cos(t); return [Math.asin(s) / D, a[1] + Math.atan2(Math.sin(t) * Math.sin(d) * Math.cos(f), Math.cos(d) - Math.sin(f) * s) / D]; };
-export const toLL = (x, z) => { const r = Math.hypot(x, z); if (r < 1e-6) return [LAT / D, LON / D]; const c = r / R, s = Math.sin(c), k = Math.cos(c); return [Math.asin(cl(k * SL - z * s * CL / r, -1, 1)) / D, (LON + Math.atan2(x * s, r * CL * k + z * SL * s)) / D]; };
-export const toXZ = ([lat, lon]) => { const f = lat * D, l = lon * D - LON, c = Math.acos(cl(SL * Math.sin(f) + CL * Math.cos(f) * Math.cos(l), -1, 1)), k = c < 1e-9 ? 1 : c / Math.sin(c); return [R * k * Math.cos(f) * Math.sin(l), -R * k * (CL * Math.sin(f) - SL * Math.cos(f) * Math.cos(l))]; };
+/* Around Sabiha Gokcen the game uses that airport's own local map (src/ltfj/frame.js): { ll(x, z), xz(lat, lon) }, north straight up. null: the Baku map. */
+let F = null; export const useFrame = f => { F = f; };
+export const toLL = (x, z) => { if (F) return F.ll(x, z); const r = Math.hypot(x, z); if (r < 1e-6) return [LAT / D, LON / D]; const c = r / R, s = Math.sin(c), k = Math.cos(c); return [Math.asin(cl(k * SL - z * s * CL / r, -1, 1)) / D, (LON + Math.atan2(x * s, r * CL * k + z * SL * s)) / D]; };
+export const toXZ = ([lat, lon]) => { if (F) return F.xz(lat, lon); const f = lat * D, l = lon * D - LON, c = Math.acos(cl(SL * Math.sin(f) + CL * Math.cos(f) * Math.cos(l), -1, 1)), k = c < 1e-9 ? 1 : c / Math.sin(c); return [R * k * Math.cos(f) * Math.sin(l), -R * k * (CL * Math.sin(f) - SL * Math.cos(f) * Math.cos(l))]; };
 /* Degrees to add to a map direction to get the true direction at x, z. */
-export const turn = (x, z) => { const p = toLL(x, z), n = toXZ([p[0] + .01, p[1]]); return -Math.atan2(n[0] - x, -(n[1] - z)) / D; };
+export const turn = (x, z) => { if (F) return 0; const p = toLL(x, z), n = toXZ([p[0] + .01, p[1]]); return -Math.atan2(n[0] - x, -(n[1] - z)) / D; };
 export const trueOf = (h, x, z) => w360(h + turn(x, z)), mapOf = (h, x, z) => w360(h - turn(x, z));

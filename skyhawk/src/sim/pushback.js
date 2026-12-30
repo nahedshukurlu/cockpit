@@ -21,7 +21,7 @@ export class Pushback {
     if (this.phase === 'prep') { this.phase = 'off'; return 'Yedək maşını ləğv edildi'; }
     if (this.phase === 'tow') { if (Math.abs(this.v) > .01) return 'Əvvəlcə dayanın: S və W düymələrini buraxın'; if (!this.s.sw.park) return 'Əvvəlcə N ilə dayanacaq əyləcini çəkin'; this.phase = 'leave'; this.t = 0; this.near = null; this.why = ''; return null; }
     if (!p.onGround || p.vel.length() > .5) return 'Yedək maşını yalnız təyyarə yerdə tam dayananda qoşulur';
-    if (this.power) return 'Əvvəlcə qaz qollarını IDLE vəziyyətinə gətirin (Ctrl)';
+    if (this.power) return 'Əvvəlcə qazı 0-a endirin (Ctrl)';
     this.pose(); const c = this.check(this.mx, this.mz, this.h); if (c.runway) return 'Zolaqda və onun yanında geri itələmək olmaz'; if (!c.paved) return 'Yedək maşını yalnız apronda və taksi yolunda işləyir';
     const { doors, bridge } = this; this.reset(); Object.assign(this, { doors, bridge, phase: 'prep', prep: true }); return null;
   }
@@ -35,7 +35,7 @@ export class Pushback {
     if (easy) want = Math.max(0, want); if (!easy && !(this.phase === 'tow' && this.ready)) want = 0;
     if (want !== this.want) { this.want = want; this.chk = 1; } if ((this.chk += dt) > .1) { this.chk = 0; this.look(Math.sign(this.v) || want); }
     const goal = want && !power && !brake && want !== this.lim ? want * (easy ? EASY : SPEED) : 0, hold = this.phase !== 'tow' && !easy, rate = hold || s.park ? 2.5 : brake ? 1.2 : power || this.lim ? .7 : .35;
-    this.why = want && power ? 'Qaz verilib, hərəkət dayandı. Ctrl ilə qaz qollarını IDLE-a gətirin' : want && brake ? 'Əyləc basılıb, hərəkət dayandı' : this.lim ? this.stop : '';
+    this.why = want && power ? 'Qaz verilib, hərəkət dayandı. Ctrl ilə qazı 0-a endirin' : want && brake ? 'Əyləc basılıb, hərəkət dayandı' : this.lim ? this.stop : '';
     this.v += cl((hold ? 0 : goal) - this.v, -rate * dt, rate * dt); const back = Math.sign(this.v) || want; if (back) this.dir = back;
     if (easy && (!p.onGround || !goal && Math.abs(this.v) < .003)) { this.phase = 'off'; this.near = null; return; }
     if (goal || this.v) { const a = -cl(tail, -1, 1) * this.dir * STEER; this.steer += cl(a - this.steer, -.35 * dt, .35 * dt); }
@@ -69,10 +69,10 @@ export class Pushback {
 }
 /* What the player should do now: { title, steps: [[key, text, done]], note } or null. */
 export function guide(o) {
-  const { push: b, sys, phys, atStand, moved } = o, s = sys.sw, brake = !!s.park, idle = !b.power, lever = idle ? [] : [['Ctrl', 'Qaz qollarını IDLE-a gətirin']], kmh = v => `${Math.abs(v * 3.6).toFixed(0)} km/saat`, cam = ['Enter', 'Yuxarıdan görünüş / kabin'];
+  const { push: b, sys, phys, atStand, moved } = o, s = sys.sw, brake = !!s.park, idle = !b.power, lever = idle ? [] : [['Ctrl', 'Qazı 0-a endirin']], kmh = v => `${Math.abs(v * 3.6).toFixed(0)} km/saat`, cam = ['Enter', 'Yuxarıdan görünüş / kabin'];
   switch (b.phase) {
-    case 'off': if (o.taxi && phys.onGround && phys.vel.length() * 3.6 > (o.fast ? 35 : 45)) return { title: 'Taksi üçün çox sürətlisiniz', steps: [['Ctrl', 'Qaz qollarını IDLE-a gətirin', idle], ['B', 'Əyləci basıb saxlayın']], note: 'Düz yolda 35 km/saata qədər, dönmədə 20 km/saata qədər gedin.' };
-      if (b.done && !moved) return { title: 'Yol açıqdır, taksi edə bilərsiniz', steps: [...(sys.running ? [] : [['I', 'Mühərrikləri işə salın və N1 sabitləşənə qədər gözləyin']]), ['N', 'Dayanacaq əyləcini buraxın', !brake], ['Shift', 'Qısa toxunuşla az qaz verin, təyyarə tərpənən kimi Ctrl ilə IDLE-a qaytarın'], ['Q E', 'Yerdə sola və sağa dönün'], ['B', 'Əyləc (basıb saxlayın)']], note: `Sürət: ${Math.round(phys.vel.length() * 3.6)} km/saat. Taksidə 35-i keçməyin.` };
+    case 'off': if (o.taxi && phys.onGround && phys.vel.length() * 3.6 > (o.fast ? 35 : 45)) return { title: 'Taksi üçün çox sürətlisiniz', steps: [['Ctrl', 'Qazı 0-a endirin', idle], ['B', 'Əyləci basıb saxlayın']], note: 'Düz yolda 35 km/saata qədər, dönmədə 20 km/saata qədər gedin.' };
+      if (b.done && !moved) return { title: 'Yol açıqdır, taksi edə bilərsiniz', steps: [...(sys.running ? [] : [['I', 'Mühərrikləri işə salın və N1 sabitləşənə qədər gözləyin']]), ['N', 'Dayanacaq əyləcini buraxın', !brake], ['Shift', 'Qısa toxunuşla az qaz verin, təyyarə tərpənən kimi Ctrl ilə qazı 0-a qaytarın'], ['Q E', 'Yerdə sola və sağa dönün'], ['B', 'Əyləc (basıb saxlayın)']], note: `Sürət: ${Math.round(phys.vel.length() * 3.6)} km/saat. Taksidə 35-i keçməyin.` };
       if (atStand && !moved && phys.onGround) return { title: 'Dayanacaqdan çıxış: geri itələmə', steps: [...lever, ['Y', 'Yedək maşınını çağırın'], ...(b.easy ? [['N', 'Asan rejim: əyləci buraxın', !brake], ['S', 'Asan rejim: maşınsız geri gedin (basıb saxlayın)']] : [])], note: b.easy ? 'A / D quyruğu sola / sağa aparır.' : brake ? 'Qabaqda terminal var, qaz verməyin. A320 öz mühərriki ilə geri getmir.' : 'Əyləc buraxılıb: mühərriklər işləyirsə, təyyarə özü irəli sürünə bilər.' }; return null;
     case 'prep': case 'connect': return { title: 'Geri itələmədən əvvəl yoxlama', steps: [...lever, ...b.checklist], note: b.phase === 'prep' ? b.doors < 1 ? 'Qapılar bağlanır…' : 'Telekörpü ayrılır…' : 'Yedək maşını burun çarxına qoşulur…' };
     case 'tow': if (!b.ready && Math.abs(b.dist) < .5) return { title: 'Geri itələmədən əvvəl yoxlama', steps: [...lever, ...b.checklist], note: 'Hamısı ✓ olanda S ilə geri gedin.' };

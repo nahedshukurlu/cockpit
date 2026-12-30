@@ -40,4 +40,8 @@ export const place = (m, x, y, z) => { m.position.set(x, y, z); m.updateMatrix()
 const L = new T.TextureLoader();
 export const wtex = async (url, srgb = true) => { const t = await L.loadAsync(import.meta.env.BASE_URL + url); t.flipY = false; t.anisotropy = 8; if (srgb) t.colorSpace = T.SRGBColorSpace; return t; };
 export const tile = async (url, srgb) => { const t = await wtex(url, srgb); t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
+/* swap: set while a second airport is being built, see ltfj/place.js */
+export const shared = { swap: null };
+/* Lets the screen draw a frame between two heavy parts of a build. */
+export const breathe = () => new Promise(r => { const c = new MessageChannel(); let done = 0; const go = () => { if (!done++) { c.port1.onmessage = r; c.port2.postMessage(0); } }; requestAnimationFrame(go); setTimeout(go, 60); });
 export const getJSON = u => fetch(import.meta.env.BASE_URL + u).then(r => r.json()), getBin = u => fetch(import.meta.env.BASE_URL + u).then(r => r.arrayBuffer());

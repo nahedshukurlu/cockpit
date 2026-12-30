@@ -11,6 +11,7 @@ export class PushLine {
     if (arrow) { const [x, z] = pts.at(-1), [a, b] = pts.at(-2), l = Math.hypot(x - a, z - b), dx = (x - a) / l, dz = (z - b) / l, i = v(x - dz * w * 2.5, z + dx * w * 2.5); v(x + dz * w * 2.5, z - dx * w * 2.5); v(x + dx * w * 5, z + dz * w * 5); idx.push(i, i + 1, i + 2); }
     m.geometry.dispose(); m.geometry = new T.BufferGeometry(); m.geometry.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); m.geometry.setIndex(idx); m.position.set(ox, 0, oz);
   }
-  route(pts) { this.put(this.a, pts, .9, true); }
+  /* own: the green line after the landing, wider and unlike the yellow paint on the ground */
+  route(pts, own = false) { this.a.material.color.set(own ? '#22e06a' : '#ffc21a'); this.put(this.a, pts, own ? 1.7 : .9, true); }
   ahead(pts, bad) { this.b.material.color.set(bad ? '#ff3b30' : '#35b8ff'); this.put(this.b, pts, .45, true); }
 }

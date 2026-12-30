@@ -5,6 +5,8 @@ export const TLA = { REV: -20, REVIDLE: -6, IDLE: 0, CL: 25, FLX: 35, TOGA: 45 }
 export const detent = a => a < -13 ? 'REV MAX' : a < -1 ? 'REV IDLE' : a < 1 ? 'IDLE' : Math.abs(a - 25) < 1.5 ? 'CL' : Math.abs(a - 35) < 1.5 ? 'FLX/MCT' : a > 43.5 ? 'TOGA' : 'MANUAL';
 export const FLAP = { name: ['0', '1', '2', '3', 'FULL'], flap: [0, 10, 15, 20, 35], slat: [0, 18, 22, 22, 27] };
 const N1 = [[-20, 70], [-6, 22], [0, 19.4], [25, 84], [35, 88], [45, 92.5]], n1For = a => { for (let i = 1; i < N1.length; i++) if (a <= N1[i][0]) { const [p, q] = N1[i - 1], [r, s] = N1[i]; return q + (s - q) * (a - p) / (r - p); } return 92.5; };
+/* The lever angle that belongs to a fan speed, for the thrust gauge on the screen. */
+export const angleFor = n1 => { for (let i = 3; i < N1.length; i++) if (n1 <= N1[i][1]) { const [p, q] = N1[i - 1], [r, s] = N1[i]; return Math.max(0, p + (r - p) * (n1 - q) / (s - q)); } return 45; };
 const engine = () => ({ n1: 0, n2: 0, egt: 15, ff: 0, oilP: 0, running: false, start: false, rev: 0 });
 
 export class Systems {
@@ -36,7 +38,8 @@ export class Systems {
     this.e.forEach((e, i) => {
       const feed = this.fob > 1 && (e.running || (i ? this.fuelR : this.fuelL)); if (!s.master[i]) { e.running = e.start = false; } else if (!e.running && !e.start && s.mode === 2 && bleed && this.on) e.start = true;
       if (e.start && !e.running) { if (!bleed) e.start = false; e.n2 = go(e.n2, 24, dt * 3.2); if (e.n2 > 20 && feed) { e.running = true; e.light = 1; } } if (e.running && !feed) e.running = false;
-      if (e.running) { const w = Math.max(0, this.n1Cmd !== null && s.thr[i] > 20 ? Math.min(n1For(s.thr[i]), this.n1Cmd) : n1For(s.thr[i])), idle = e.n2 > 57; if (e.start && idle && e.n1 > 19) e.start = false; const up = e.n1 < 19 ? 1.6 : 2.5 + Math.max(0, e.n1 - 19) * .32; e.n1 = go(e.n1, idle || e.n1 > 19 ? w : 19.4, dt * Math.min(w > e.n1 ? up : up * 1.3 + 3, 15)); e.n2 = go(e.n2, 58.5 + Math.max(0, e.n1 - 19.4) * .52, dt * (e.n2 < 58 ? 3.4 : 9)); }
+      if (e.running) { const w = Math.max(0, this.n1Cmd !== null && s.thr[i] > 20 ? Math.min(n1For(s.thr[i]), this.n1Cmd) : n1For(s.thr[i])), idle = e.n2 > 57; if (e.start && idle && e.n1 > 19) e.start = false; const up = e.n1 < 19 ? 1.6 : Math.min(32, 14 + (e.n1 - 19) * .6); e.n1 = go(e.n1, idle || e.n1 > 19 ? w : 19.4, dt * (w > e.n1 || e.n1 < 19 ? up : 38));   // three times faster than a real engine, so that the player feels what the keys do
+        e.n2 = go(e.n2, 58.5 + Math.max(0, e.n1 - 19.4) * .52, dt * (e.n2 < 58 ? 3.4 : 9)); }
       else { e.n1 = ap(e.n1, 0, dt, 7); if (!e.start) e.n2 = ap(e.n2, 0, dt, 8); }
       e.egt = ap(e.egt, e.running ? e.n2 < 50 ? 590 : 410 + (e.n1 - 19.4) * 4.4 : 15, dt, e.running ? 4 : 45); e.ff = ap(e.ff, e.running ? e.n2 < 50 ? 200 : Math.max(340 * Math.sqrt(lapse(p.pos.y, 0)), D.T0 * thrustFrac(e.n1) * lapse(p.pos.y, p.mach || 0) * tsfc(p.mach || 0) * 3600) : 0, dt, .7); e.oilP = ap(e.oilP, e.n2 * .78, dt, 1.2); this.fob = Math.max(0, this.fob - e.ff / 3600 * dt);
       e.rev = go(e.rev, e.running && ground && s.thr[i] < -3 ? 1 : 0, dt * .6);
@@ -61,7 +64,7 @@ export class Systems {
 /* Starts everything by itself in a shortened airline order. */
 export function autostart(sys, keepBrake = false) {   // keepBrake: at the stand or on a tug the parking brake is left to the player
   const s = sys.sw, e = sys.e, q = [
-    [() => { s.thr = [0, 0]; if (!keepBrake) s.park = 1; }, keepBrake ? 'Qaz qolları IDLE' : 'Əl əyləci çəkilib, qaz qolları IDLE', .8], [() => { s.bat1 = s.bat2 = 1; }, 'BAT 1 və BAT 2', 1.2], [() => { s.nav = 1; }, 'NAV & LOGO işıqları', .8], [() => { s.apuM = 1; }, 'APU MASTER SW', 2.5], [() => { s.apuS = 1; }, 'APU START: APU işə düşür', () => sys.apu.avail], [() => { s.pump = [1, 1, 1, 1, 1, 1]; }, 'Yanacaq nasosları', 1.2], [() => { s.belts = 1; s.bcn = 1; }, 'SEAT BELTS və BEACON', 1.2], [() => { s.mode = 2; }, 'ENG MODE: IGN/START', 1.2],
+    [() => { s.thr = [0, 0]; if (!keepBrake) s.park = 1; }, keepBrake ? 'Qaz 0 %' : 'Əl əyləci çəkilib, qaz 0 %', .8], [() => { s.bat1 = s.bat2 = 1; }, 'BAT 1 və BAT 2', 1.2], [() => { s.nav = 1; }, 'NAV & LOGO işıqları', .8], [() => { s.apuM = 1; }, 'APU MASTER SW', 2.5], [() => { s.apuS = 1; }, 'APU START: APU işə düşür', () => sys.apu.avail], [() => { s.pump = [1, 1, 1, 1, 1, 1]; }, 'Yanacaq nasosları', 1.2], [() => { s.belts = 1; s.bcn = 1; }, 'SEAT BELTS və BEACON', 1.2], [() => { s.mode = 2; }, 'ENG MODE: IGN/START', 1.2],
     [() => { s.master[1] = 1; }, 'ENG 2 MASTER: 2-ci mühərrik işə düşür', () => e[1].running && !e[1].start], [() => { s.master[0] = 1; }, 'ENG 1 MASTER: 1-ci mühərrik işə düşür', () => e[0].running && !e[0].start], [() => { s.mode = 1; }, 'ENG MODE: NORM', .8], [() => { s.apuM = 0; }, 'APU söndürüldü', .8], [() => { s.nose = 1; if (!keepBrake) s.park = 0; }, keepBrake ? 'Mühərriklər hazırdır' : 'Hazırdır: əl əyləci buraxıldı', 0]];
   let i = -1, t = 0; return { text: '', step(dt) { t += dt; const w = i < 0 ? 0 : q[i][2]; if (typeof w === 'function' ? w() : t >= w) { if (++i >= q.length) return true; q[i][0](); this.text = q[i][1]; t = 0; } return t > 90; } };
 }

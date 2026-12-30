@@ -6,7 +6,7 @@ const HALF = 20480, N = 1025, CELL = 40, FN = 257, FCELL = 640, FHALF = HALF * 4
 let H, F;
 const h = (i, j) => H[j * N + i] / 20 - 100, f = (i, j) => F[Math.max(0, Math.min(FN - 1, j)) * FN + Math.max(0, Math.min(FN - 1, i))] / 20 - 100;
 /* Height of the drawn surface, using the same triangles as the mesh. */
-let other = null; export const useHeight = f => { other = f; };   // another airport can bring its own ground
+let other = null; export const useHeight = f => { const o = other; other = f; return o; };   // another airport can bring its own ground
 export function heightAt(x, z) {
   if (other) return other(x, z);
   let u = (x + HALF) / CELL, v = (z + HALF) / CELL; const near = u >= 0 && v >= 0 && u < N - 1 && v < N - 1; if (!near) { u = (x + FHALF) / FCELL; v = (z + FHALF) / FCELL; } const g = near ? h : f, i = Math.floor(u), j = Math.floor(v); u -= i; v -= j;

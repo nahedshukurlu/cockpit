@@ -3,7 +3,7 @@ import * as T from 'three';
 import { add, decal, getBin, getJSON, LAYER, outside, SUN, UNIT } from './common.js';
 import { heightAt } from './terrain.js';
 
-const grid = new Map(), GC = 256;
+let grid = new Map(); const GC = 256; export const useRoofs = m => { const o = grid; grid = m; return o; };   // every airport has its own roofs
 /* Highest roof over a point, or null. Used for collisions. */
 export function roofAt(x, z) { let top = null; for (const b of grid.get(Math.floor(x / GC) + ',' + Math.floor(z / GC)) || []) { let c = false; const p = b.p; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i].y > z) !== (p[j].y > z) && x < (p[j].x - p[i].x) * (z - p[i].y) / (p[j].y - p[i].y) + p[i].x) c = !c; if (c && (top === null || b.top > top)) top = b.top; } return top; }
 /* Everything taller than h metres within r of a point, for the pushback. */

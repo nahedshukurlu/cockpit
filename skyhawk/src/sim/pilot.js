@@ -1,8 +1,9 @@
 /* Turns keys or a gamepad into control movements. With "assist" on the aircraft flies like fly-by-wire: keys change the attitude, releasing them holds it. The autopilot steers through the same path. */
 import { D } from './aircraft-data.js';
 const cl = (v, a = -1, b = 1) => v < a ? a : v > b ? b : v, R = Math.PI / 180;
+export const TAXI = 12;   // highest lever angle while taxiing
 export class Pilot {
-  constructor(phys, sys) { this.p = phys; this.s = sys; this.keys = new Set(); this.assist = true; this.pad = null; this.tug = false; this.ap = null; this.reset(); }   // tug: W, S, A and D belong to the pushback; ap: the autopilot, see autopilot.js
+  constructor(phys, sys) { this.p = phys; this.s = sys; this.keys = new Set(); this.assist = true; this.pad = null; this.tug = false; this.taxi = false; this.ap = null; this.reset(); }   // taxi: on the way to a stand or a runway the levers stay between idle and a little thrust; tug: W, S, A and D belong to the pushback; ap: the autopilot, see autopilot.js
   reset() { this.pt = this.p.pitch; this.bt = this.p.bank; this.i = 0; this.ef = this.pt; this.hold = null; this.air = !this.p.onGround; }
   has(...k) { return k.some(q => this.keys.has(q)) ? 1 : 0; }
   step(dt) {
@@ -28,13 +29,13 @@ export class Pilot {
       const k = cl(ky + (p.kias < 60 ? kr : 0)); if (k || p.vel.length() < 8) this.hold = null; else if (this.hold === null) this.hold = head + yaw / R * .8; const d = this.hold === null ? 0 : (this.hold - head + 540) % 360 - 180; Y = cl(k + d * .25 - yaw * (k ? .3 : 1.5)); if (s.trim) s.trim -= Math.sign(s.trim) * Math.min(Math.abs(s.trim), dt * .1);
     }
     if (this.tug) { P = L = 0; Y = ky; }
-    c.pitch = cl(ease(c.pitch, P, 5)); c.roll = cl(ease(c.roll, L, 6)); c.yaw = cl(ease(c.yaw, Y, fly ? 3 : 1.6)); const b = Math.max(this.has('KeyB', 'Space'), g?.b || 0); c.brakeL = c.brakeR = ease(c.brakeL, b, 4);
+    c.pitch = cl(ease(c.pitch, P, 5)); c.roll = cl(ease(c.roll, L, 6)); c.yaw = cl(ease(c.yaw, Y, fly ? 3 : 1.6)); const b = Math.max(this.has('KeyB', 'Space'), g?.b || 0); c.brakeL = c.brakeR = ease(c.brakeL, b, 12);
   }
   /* Lowest speed for normal flying, 1.2 times the stall speed at the present weight and flaps. */
   get vmin() { const p = this.p, f = p.ctl.flap, w = Math.sqrt(p.mass / 64000); return w * (f < 5 ? 178 : f < 12 ? 146 : f < 18 ? 138 : f < 25 ? 131 : 122); }
-  /* Shift and Ctrl move both thrust levers; they rest for a moment in every detent. Reverse is only reachable on the ground. */
+  /* While taxiing the thrust goes down by itself near 20 knots. Shift and Ctrl move both thrust levers; they rest for a moment in every detent. Reverse is only reachable on the ground. */
   levers(dt, d) {
-    const t = this.s.sw.thr, dir = Math.sign(d); if (!dir) { this.rest = 0; return; } if (dir !== this.dir) { this.rest = 0; this.dir = dir; } if (this.rest > 0) { this.rest -= dt; return; }
-    const lo = this.p.onGround ? -20 : 0, a = (t[0] + t[1]) / 2, b = cl(a + d * dt * 22, lo, 45); for (const k of [0, 25, 35]) if ((a - k) * (b - k) < 0 || b === k && a !== k) { t[0] = t[1] = k; this.rest = k ? .3 : .7; return; } t[0] = t[1] = b;
+    const t = this.s.sw.thr, dir = Math.sign(d), slow = this.taxi && this.p.onGround, top = slow ? cl(TAXI - (this.p.vel.length() - 8) * 3, 3, TAXI) : 45; this.taxiTop = top; if (slow && Math.max(...t) > top) t[0] = t[1] = Math.max(top, Math.max(...t) - dt * 24); if (!dir) { this.rest = 0; return; } if (dir !== this.dir) { this.rest = 0; this.dir = dir; } if (this.rest > 0) { this.rest -= dt; return; }
+    const lo = this.p.onGround && !slow ? -20 : 0, a = (t[0] + t[1]) / 2, b = cl(a + d * dt * (slow ? 24 : 48), lo, top); for (const k of [0, 25, 35]) if ((a - k) * (b - k) < 0 || b === k && a !== k) { t[0] = t[1] = k; this.rest = k ? .2 : .45; return; } t[0] = t[1] = b;
   }
 }

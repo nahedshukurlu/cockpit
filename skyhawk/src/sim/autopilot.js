@@ -17,13 +17,13 @@ export class Autopilot {
     const err = f.alt * FT - p.pos.y, dv = p.kias - f.spd, cap = Math.max(60, Math.abs(vy) * 9); let mode = Math.abs(err) < cap ? 'ALT' : err > 0 ? 'CLB' : 'DES'; const path = this.path && err < 0 ? this.path : null;
     if (this.on) {
       const want = this.track !== null && f.nav ? this.track : this.bug ?? p.heading, tr = f.nav && this.track !== null ? Math.atan2(p.vel.x, -p.vel.z) / R : p.heading; this.bank += cl(cl(wrap(want - tr) * 1.3, -25, 25) - this.bank, -5 * dt, 5 * dt);
-      let vs; if (path && mode === 'DES') vs = cl(-path.slope * Math.hypot(p.vel.x, p.vel.z) + (path.y - p.pos.y) * .04, -20, 0);
-      else if (mode === 'ALT') vs = cl(err * .11, -12, 12);
+      let vs; if (path && mode === 'DES') vs = cl(-path.slope * Math.hypot(p.vel.x, p.vel.z) + (path.y - p.pos.y) * (path.k || .04), -20, 0);
+      else if (mode === 'ALT') vs = cl(err * .07, -12, 12);
       else { if (this.x === null || this.mode !== mode) this.x = vy; this.dv += ((dv - this.ldv) / dt * .3 - this.dv) * Math.min(1, dt); this.dv = this.dv || 0; const lo = mode === 'CLB' ? 0 : -22, hi = mode === 'CLB' ? 22 : 0; this.x = cl(this.x + (dv * .035 + this.dv * .5) * dt, lo, hi); vs = cl(this.x + dv * .16 + this.dv, lo, hi); }   // climb and descent with fixed thrust: the pitch keeps the speed
       if (p.kias < this.k.vmin - 5) vs = Math.min(vs, 0);
-      const gam = Math.asin(cl(vs / V, -.3, .3)) / R, now = Math.asin(cl(vy / V, -.4, .4)) / R; this.al = this.al === null ? p.pitch - now : this.al + (p.pitch - now - this.al) * Math.min(1, dt * .8); this.gi = cl(this.gi + (gam - now) * .06 * dt, -2, 2); this.pitch += cl(gam + this.al + this.gi - this.pitch, -1.6 * dt, 1.6 * dt);
+      const gam = Math.asin(cl(vs / V, -.3, .3)) / R, now = Math.asin(cl(vy / V, -.4, .4)) / R; this.al = this.al === null ? p.pitch - now : this.al + (p.pitch - now - this.al) * Math.min(1, dt * .8); this.gi = cl(this.gi + (gam - now) * .02 * dt, -2, 2); this.pitch += cl(gam + this.al + this.gi - this.pitch, -1.6 * dt, 1.6 * dt);
     } else { this.al = null; this.x = null; this.gi = 0; } this.ldv = dv; this.mode = mode; s.vMode = this.on ? path && mode === 'DES' ? 'DES' : mode === 'ALT' && Math.abs(err) < 60 ? f.alt >= 37900 ? 'ALT CRZ' : 'ALT' : mode === 'ALT' ? 'ALT*' : mode : '';
     if (!f.athr || t[0] <= 20) { s.n1Cmd = null; return; }
-    const hold = !this.on || mode === 'ALT' || path, acc = this.lk === undefined ? 0 : (p.kias - this.lk) / dt; this.lk = p.kias; this.acc = (this.acc || 0) + (acc - (this.acc || 0)) * Math.min(1, dt * 1.5); const goal = hold ? cl(this.n1 + (-dv * 1.1 - this.acc * 9) * dt * .9, 19.4, 84) : mode === 'CLB' && !(this.x >= 21.9 && dv > 5) ? 84 : mode === 'CLB' ? 70 : 19.4; this.n1 += cl(goal - this.n1, -9 * dt, 9 * dt); s.n1Cmd = this.n1;
+    const hold = !this.on || mode === 'ALT' || path, acc = this.lk === undefined ? 0 : (p.kias - this.lk) / dt; this.lk = p.kias; this.acc = (this.acc || 0) + (acc - (this.acc || 0)) * Math.min(1, dt * 1.5); const goal = hold ? cl(this.n1 + (-dv * 1.1 - this.acc * 22) * dt * .9, 19.4, 84) : mode === 'CLB' && !(this.x >= 21.9 && dv > 5) ? 84 : mode === 'CLB' ? 70 : 19.4; this.n1 += cl(goal - this.n1, -9 * dt, 9 * dt); s.n1Cmd = this.n1;
   }
 }

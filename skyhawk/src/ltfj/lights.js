@@ -9,7 +9,7 @@ import { height } from './relief.js';
 const W = [1, .93, .78], G = [.08, 1, .32], RD = [1, .06, .03], Y = [1, .7, .06], B = [.06, .2, 1];
 /* aD: direction the lamp shines to (x, z), kind (-1 both ways, 0 steady, 1 running flash, 2 and 3 a pair that alternates), phase */
 const VS = `attribute vec4 aC, aD; varying vec3 vC; varying float vA; varying vec3 vWp; uniform float ph, night, time; void main(){ vWp=(modelMatrix*vec4(position,1.)).xyz; vec4 q=viewMatrix*vec4(vWp,1.); gl_Position=projectionMatrix*q; float d=max(length(q.xyz),1.), s=aC.w*ph/d; vec2 v=normalize(cameraPosition.xz-vWp.xz); float k = dot(aD.xy,aD.xy)<.1 ? 1. : aD.z<-.5 ? smoothstep(.75,.97,abs(dot(v,aD.xy))) : smoothstep(.02,.3,dot(v,aD.xy)); if(aD.z>.5&&aD.z<1.5) k *= step(fract(time*2.-aD.w),.07)*2.; else if(aD.z>1.5) k *= smoothstep(-.2,.4,sin(time*5.+(aD.z>2.5?3.14159:0.)));
-  vC=aC.rgb; gl_PointSize=k<.01?0.:clamp(s*mix(.9,2.4,night),mix(1.2,1.7,night)*ph/900.,42.); vA=k*mix(.6,1.,night)*min(1.,mix(1800.,14000.,night)/d); 
+  vC=aC.rgb; gl_PointSize=k<.01?0.:clamp(s*mix(.9,2.4,night),mix(1.2,1.7,night)*ph/900.,42.); vA=k*mix(.6,1.,night)*pow(min(1.,mix(1800.,4000.,night)/d),mix(1.,1.4,night)); 
 #ifdef USE_REVERSED_DEPTH_BUFFER
   gl_Position.z*=1.01;
 #else

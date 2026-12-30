@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { SUN, U } from './common.js';
 export const CAST = 3, BOX = { x: 3450, z: 1450, h: 1000, n: 4096 };   // region, metres, and size of the shadow map
-const pools = [];
+let pools = []; export const usePools = a => { const o = pools; pools = a; return o; };   // every airport has its own lamps
 export const pool = (x, z, r, k = 1, c = [1, .84, .62]) => pools.push([x, z, r, k, c]);
 export function bakeLights() {
   const n = 2048, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), s = n / (2 * BOX.h); g.fillStyle = '#000'; g.fillRect(0, 0, n, n); g.globalCompositeOperation = 'lighter';
